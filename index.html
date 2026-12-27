@@ -6,394 +6,416 @@
   <title>VB App</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <meta name="theme-color" content="#1e293b">
+  <meta name="theme-color" content="#2c313a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="VB">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
   <style>
-    /* ── TÉMÁK ── */
-    :root {
-      --bg: #09090b; --surface: #18181b; --card: #18181b; --card-hover: #1f1f23;
-      --border: #27272a; --text: #fafafa; --text-muted: #71717a; --text-sub: #52525b;
-      --accent: #818cf8; --accent-hover: #a5b4fc; --accent-dim: #818cf815;
-      --danger: #f87171; --danger-dim: #f871711a; --success: #4ade80;
-      --input-bg: #09090b; --bar-bg: #27272a; --radius: 10px;
-    }
-    [data-theme="soft"] {
-      --bg: #0f172a; --surface: #1e293b; --card: #1e293b; --card-hover: #263548;
-      --border: #334155; --text: #e2e8f0; --text-muted: #94a3b8; --text-sub: #64748b;
-      --accent: #818cf8; --accent-hover: #a5b4fc; --accent-dim: #818cf818;
-      --danger: #f87171; --danger-dim: #f871711a; --success: #4ade80;
-      --input-bg: #0f172a; --bar-bg: #334155;
-    }
-    [data-theme="light"] {
-      --bg: #f1f5f9; --surface: #ffffff; --card: #ffffff; --card-hover: #f8fafc;
-      --border: #e2e8f0; --text: #1e293b; --text-muted: #64748b; --text-sub: #94a3b8;
-      --accent: #6366f1; --accent-hover: #4f46e5; --accent-dim: #6366f112;
-      --danger: #ef4444; --danger-dim: #ef444415; --success: #22c55e;
-      --input-bg: #f8fafc; --bar-bg: #e2e8f0;
-    }
+  :root {
+    --font: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --on: #0c0e13;
+    --paper: #2c313a; --ink: #f1f3f6; --sub: #bcc3ce; --field: #3d434e; --bar: #23272f; --key: #373d48;
+    --rule: rgba(241,243,246,.18); --strip: var(--paper);
+    --bg: var(--paper); --text: var(--ink); --text-muted: var(--sub); --text-sub: var(--sub);
+    --bar-bg: var(--field); --surface: var(--field); --border: var(--rule);
+    --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+    --lv: #818cf8;
+    color-scheme: dark;
+  }
+  [data-theme="dark"] {
+    --paper: #16181d; --ink: #f0f1f4; --sub: #b5bac5; --field: #2a2e36; --bar: #0f1115; --key: #262a31;
+    --rule: rgba(240,241,244,.18);
+  }
+  [data-theme="light"] {
+    --paper: #dde0e5; --ink: #14171d; --sub: #474d59; --field: #f3f4f6; --bar: #f3f4f6; --key: #f6f7f9;
+    --rule: rgba(20,23,29,.18); --strip: #14171d;
+    color-scheme: light;
+  }
 
-    /* ── ALAP ── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; }
-    body {
-      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg); color: var(--text);
-      display: flex; flex-direction: column; min-height: 100vh;
-      transition: background 0.2s, color 0.2s;
-    }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--paper); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    font-family: var(--font); font-size: 16px; line-height: 1.4; color: var(--ink); background: var(--paper);
+    min-height: 100vh; min-height: 100dvh; overflow-x: hidden; touch-action: manipulation;
+    -webkit-font-smoothing: antialiased;
+  }
+  @supports (overflow: clip) { body { overflow-x: clip; } }
+  body::before { content: ''; position: fixed; inset: 0 0 auto 0; height: var(--safe-t); background: var(--strip); z-index: 60; }
+  button, input { font: inherit; color: inherit; touch-action: manipulation; }
+  button { background: none; border: 0; cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .ic { width: 22px; height: 22px; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  h2 { font-size: 17px; font-weight: 600; line-height: 1.25; }
+  .sec { padding: 0 10px 28px; }
+  .sec > h2 { margin-bottom: 10px; }
+  .hint { font-size: 14px; color: var(--sub); }
 
-    /* ── NAV ── */
-    .nav {
-      display: flex; align-items: center; background: var(--surface);
-      border-bottom: 1px solid var(--border); padding: 0 16px;
-      flex-shrink: 0; height: calc(52px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); gap: 4px;
-      position: sticky; top: 0; z-index: 100;
-    }
-    .nav-title { font-size: 0.85rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; margin-right: 12px; white-space: nowrap; }
-    .nav-tabs { display: flex; gap: 4px; flex: 1; }
-    .nav-tab { padding: 6px 14px; border-radius: var(--radius); font-size: 0.85rem; font-weight: 500; color: var(--text-muted); cursor: pointer; transition: all 0.15s; user-select: none; white-space: nowrap; }
-    .nav-tab:hover { background: var(--accent-dim); color: var(--text); }
-    .nav-tab.active { background: var(--accent-dim); color: var(--accent); font-weight: 600; }
-    .theme-btn { margin-left: auto; width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; transition: all 0.15s; flex-shrink: 0; }
-    .theme-btn:hover { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
-    @media (max-width: 440px) {
-      .nav { padding: 0 8px; }
-      .nav-title { display: none; }
-      .nav-tab { padding: 6px 8px; font-size: 0.8rem; }
-      .theme-btn { width: 32px; height: 32px; }
-    }
+  /* Fejléc */
+  .nav { position: relative; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: calc(var(--safe-t) + 4px) 4px 0 10px; }
+  .nav-tabs { display: flex; gap: 20px; }
+  .nav-tab { min-height: 44px; font-size: 18px; font-weight: 500; color: var(--sub); transition: color .2s; }
+  .nav-tab.active { font-weight: 600; color: var(--ink); }
+  .icon-btn { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 11px; color: var(--ink); }
+  .menu { position: absolute; right: 10px; top: 100%; width: min(290px, calc(100vw - 20px)); padding: 8px; border-radius: 14px; background: var(--bar); border: 1px solid var(--rule); box-shadow: 0 12px 32px rgba(0,0,0,.35); }
+  .menu-item { width: 100%; min-height: 46px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-radius: 9px; font-size: 16px; text-align: left; cursor: pointer; }
+  .menu-item:active { background: var(--field); }
+  .menu-item input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .menu-item:focus-within { outline: 2px solid var(--ink); outline-offset: -2px; }
+  #syncState { font-size: 14px; color: var(--sub); }
+  .themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 2px 2px 8px; }
+  .themes button { min-height: 44px; border-radius: 9px; font-size: 15px; background: var(--key); }
+  .themes button[aria-pressed="true"] { background: var(--ink); color: var(--paper); font-weight: 600; }
 
-    /* ── SECTION VÁLTÁS ── */
-    .app-section { display: none; flex: 1; }
-    .app-section.active { display: block; }
+  /* Oldalak, alfülek */
+  .app-section, .pg-page { display: none; }
+  .app-section.active, .pg-page.active { display: block; }
+  .pg-page, #pk { padding-bottom: calc(16px + var(--safe-b)); }
+  #pg-rogzit { padding-bottom: calc(136px + var(--safe-b)); }
+  .editing #pg-rogzit { padding-bottom: 0; }
+  .pg-tabs { display: flex; gap: 20px; padding: 0 10px; }
+  .pg-tab { min-height: 44px; font-size: 15px; font-weight: 500; color: var(--sub); }
+  .pg-tab.active { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
 
-    /* ── KÖZÖS ELEMEK ── */
-    .page-wrap { max-width: 680px; margin: 0 auto; padding: 20px 16px 100px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
-    input[type="number"], input[type="date"], input[type="text"] {
-      padding: 7px 10px; font-size: 13px; border: 1px solid var(--border); border-radius: 7px;
-      outline: none; background: var(--input-bg); color: var(--text); transition: border-color 0.15s;
-    }
-    input[type="number"]:focus, input[type="date"]:focus, input[type="text"]:focus { border-color: var(--accent); }
-    [data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
-    [data-theme="soft"] input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.4); }
-    .section-title { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 12px; letter-spacing: 0.05em; text-transform: uppercase; }
-    .history-row { display: flex; justify-content: space-between; font-size: 0.8rem; padding: 4px 0; color: var(--text-muted); border-bottom: 1px solid var(--border); }
-    .history-row:last-child { border-bottom: none; }
-    .empty { text-align: center; color: var(--text-sub); padding: 32px; font-size: 0.85rem; }
-    #toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--success); color: #fff; padding: 9px 20px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; z-index: 999; transition: opacity 0.4s; pointer-events: none; opacity: 0; }
+  /* Kijelző */
+  .read { position: sticky; top: var(--safe-t); z-index: 20; padding: 8px 10px 6px; background: var(--paper); }
+  .editing .read { position: static; }
+  .read-top { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 10px; margin-bottom: 10px; }
+  .big { font-size: 44px; font-weight: 600; line-height: 1; letter-spacing: -.02em; }
+  .read-top .hint { font-size: 15px; }
+  .cub { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 3px; }
+  .cub i { display: block; width: 100%; aspect-ratio: 1; max-height: 24px; border-radius: 5px; background: linear-gradient(90deg, var(--lv) calc(var(--f) * 100%), var(--field) 0); }
+  .mk { position: relative; height: 20px; margin-top: 4px; font-size: 13px; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .mk span { position: absolute; transform: translateX(-100%); white-space: nowrap; text-align: right; line-height: 1.35; }
+  .mk.two { height: 38px; }
+  .mk b { display: block; font-weight: 600; color: var(--ink); }
 
-    /* ── PONTGYŰJTŐ ── */
-    #pg header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; }
-    #pg header h1 { font-size: 1rem; font-weight: 700; }
-    #pg header span { font-size: 0.8rem; color: var(--text-muted); }
-    .pg-tabs { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 12px; gap: 2px; }
-    .pg-tab { padding: 10px 14px; font-size: 0.82rem; font-weight: 500; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; user-select: none; }
-    .pg-tab:hover { color: var(--text); }
-    .pg-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-    .pg-page { display: none; }
-    .pg-page.active { display: block; }
-    .summary-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
-    .sc-label { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
-    .sc-value { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
-    .sc-value.big { font-size: 2rem; }
-    .category-list { display: flex; flex-direction: column; gap: 6px; }
-    .category-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; transition: background 0.15s; }
-    .category-item:hover { background: var(--card-hover); }
-    .category-item.dragging { opacity: 0.4; }
-    .category-item.drag-over { box-shadow: 0 0 0 2px var(--accent); }
-    .drag-handle { cursor: grab; color: var(--text-sub); font-size: 1.1rem; padding: 0 8px 0 0; display: none; user-select: none; touch-action: none; }
-    .edit-mode .drag-handle { display: block; }
-    .cat-info { flex: 1; min-width: 0; }
-    .cat-name { font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .cat-pts { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
-    .pts-edit-wrap { display: none; align-items: center; gap: 4px; margin-top: 4px; }
-    .edit-mode .pts-edit-wrap { display: flex; }
-    .edit-mode .cat-pts { display: none; }
-    .color-palette { display: none; gap: 5px; margin-top: 6px; flex-wrap: wrap; align-items: center; }
-    .edit-mode .color-palette { display: flex; }
-    .color-swatch { width: 20px; height: 20px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform 0.1s, border-color 0.1s; flex-shrink: 0; }
-    .color-swatch:hover { transform: scale(1.2); }
-    .color-swatch.selected { border-color: var(--text); transform: scale(1.15); }
-    .color-swatch.none { background: var(--border); position: relative; }
-    .color-swatch.none::after { content: '×'; color: var(--text-muted); font-size: 12px; font-weight: 700; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); }
-    .cat-name-static { display: block; }
-    .cat-name-input { display: none; width: 100%; background: var(--input-bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 0.9rem; font-weight: 600; padding: 3px 7px; }
-    .edit-mode .cat-name-static { display: none; }
-    .edit-mode .cat-name-input { display: block; }
-    .cat-name-input:focus { outline: none; border-color: var(--accent); }
-    .pts-input { width: 52px; background: var(--input-bg); border: 1px solid var(--accent); border-radius: 6px; color: var(--accent); font-size: 0.82rem; padding: 3px 6px; text-align: center; }
-    .pts-input:focus { outline: none; }
-    .cat-controls { display: flex; align-items: center; gap: 8px; }
-    .btn-minus, .btn-plus { width: 32px; height: 32px; border-radius: 8px; border: none; cursor: pointer; font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; justify-content: center; transition: transform 0.1s, background 0.15s; }
-    .btn-plus { background: var(--accent); color: #fff; }
-    .btn-plus:hover { background: var(--accent-hover); }
-    .btn-plus:active { transform: scale(0.88); }
-    .btn-minus { background: var(--border); color: var(--text-muted); }
-    .btn-minus:hover { color: var(--text); }
-    .btn-minus:active { transform: scale(0.88); }
-    .cat-count { width: 36px; text-align: center; font-size: 1rem; font-weight: 700; border: none; background: transparent; color: var(--text); padding: 0; -moz-appearance: textfield; }
-    .cat-count::-webkit-outer-spin-button, .cat-count::-webkit-inner-spin-button { -webkit-appearance: none; }
-    .cat-earned { min-width: 42px; text-align: right; font-size: 0.85rem; color: var(--accent); font-weight: 600; }
-    .edit-toggle-bar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
-    .edit-toggle-btn { background: var(--border); color: var(--text-muted); border: none; border-radius: 8px; padding: 6px 14px; cursor: pointer; font-size: 0.78rem; font-weight: 600; transition: all 0.15s; }
-    .edit-toggle-btn:hover { color: var(--text); }
-    .edit-toggle-btn.active { background: var(--accent); color: #fff; }
-    .add-cat-btn { display: none; background: var(--accent-dim); color: var(--accent); border: 1px dashed var(--accent); border-radius: var(--radius); padding: 10px; width: 100%; cursor: pointer; font-size: 0.85rem; font-weight: 600; margin-top: 8px; transition: background 0.15s; }
-    .add-cat-btn:hover { background: var(--accent); color: #fff; }
-    .edit-mode + .add-cat-btn, .category-list.edit-mode ~ .add-cat-btn { display: block; }
-    .del-cat-btn { display: none; width: 28px; height: 28px; border-radius: 7px; border: none; background: var(--danger-dim); color: var(--danger); cursor: pointer; font-size: 1rem; flex-shrink: 0; transition: background 0.15s; }
-    .del-cat-btn:hover { background: var(--danger); color: #fff; }
-    .edit-mode .del-cat-btn { display: flex; align-items: center; justify-content: center; }
-    .history-list { display: flex; flex-direction: column; gap: 8px; }
-    .history-day { background: var(--card); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
-    .history-day-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; cursor: pointer; transition: background 0.15s; }
-    .history-day-header:hover { background: var(--card-hover); }
-    .history-day-header .hd-date { font-weight: 600; font-size: 0.88rem; }
-    .history-day-header .hd-total { color: var(--accent); font-weight: 700; font-size: 0.88rem; }
-    .history-day-body { padding: 8px 16px 12px; display: none; border-top: 1px solid var(--border); }
-    .history-day-body.open { display: block; }
-    .clear-btn { background: var(--danger-dim); color: var(--danger); border: 1px solid var(--danger); border-radius: 8px; padding: 10px 18px; cursor: pointer; font-size: 0.82rem; margin-top: 16px; width: 100%; transition: background 0.15s; }
-    .clear-btn:hover { background: var(--danger); color: #fff; }
-    .save-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); padding: 10px 16px; display: none; align-items: center; gap: 10px; z-index: 50; }
-    .save-bar.visible { display: flex; }
-    .save-bar .today-pts { font-size: 0.9rem; color: var(--text-muted); flex: 1; min-width: 80px; }
-    .save-bar .today-pts span { color: var(--accent); font-weight: 700; font-size: 1.1rem; }
-    .save-date { background: var(--input-bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); padding: 7px 10px; font-size: 0.82rem; outline: none; transition: border-color 0.15s; }
-    .save-date:focus { border-color: var(--accent); }
-    .save-btn { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 9px 20px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: background 0.15s; white-space: nowrap; }
-    .save-btn:hover { background: var(--accent-hover); }
-    .date-range-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; }
-    .dr-label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.04em; }
-    .dr-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .dr-row input[type="date"] { flex: 1; min-width: 120px; }
-    .dr-btn { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 7px 16px; cursor: pointer; font-size: 0.82rem; font-weight: 600; white-space: nowrap; transition: background 0.15s; }
-    .dr-btn:hover { background: var(--accent-hover); }
-    .dr-result { margin-top: 14px; display: none; }
-    .dr-total { font-size: 1.8rem; font-weight: 700; color: var(--accent); text-align: center; margin-bottom: 4px; }
-    .dr-days { font-size: 0.72rem; color: var(--text-sub); text-align: center; margin-bottom: 10px; }
-    .section-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+  /* Billentyűk */
+  .category-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(78px, auto); gap: 6px; padding: 4px 10px 10px; }
+  .category-item {
+    --c: #94a3b8; position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    padding: 9px 10px; border-radius: 11px; background: var(--key); cursor: pointer; text-align: left;
+    transition: background-color .25s, color .25s, transform .12s; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  @supports (background: color-mix(in oklab, red, blue)) { .category-item { background: color-mix(in oklab, var(--c) 24%, var(--key)); } }
+  .category-list:not(.edit-mode) .category-item.on { background: var(--c); color: var(--on); }
+  .category-list:not(.edit-mode) .category-item.sel { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
+  .category-list:not(.edit-mode) .category-item:active { transform: scale(.95); }
+  .cat-controls { order: -1; display: flex; }
+  .cat-count { width: calc(100% - 42px); height: 27px; padding: 0; border: 0; background: none; font-size: 27px; font-weight: 600; line-height: 1; pointer-events: none; appearance: textfield; -moz-appearance: textfield; opacity: .75; }
+  .on .cat-count { opacity: 1; }
+  .cat-name-static { display: block; font-size: 14px; font-weight: 500; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }
+  .cat-pts { position: absolute; right: 9px; top: 9px; font-size: 13px; line-height: 1.2; }
+  .drag-handle, .cat-name-input, .pts-edit-wrap, .color-palette, .del-cat-btn, .btn-minus, .btn-plus, .cat-earned { display: none; }
+  input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+  input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
-    /* ── KALKULÁTOR ── */
-    .pk-h1 { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
-    .settings-toggle { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); cursor: pointer; user-select: none; display: flex; align-items: center; gap: 6px; margin-bottom: 14px; letter-spacing: 0.05em; text-transform: uppercase; }
-    .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-    .setting-item { display: flex; flex-direction: column; gap: 4px; }
-    .setting-item label { font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
-    .setting-item input[type="number"] { width: 100%; }
-    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
-    .target-info { font-size: 11px; color: var(--text-sub); margin-top: 10px; }
-    .metrics-wrap { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
-    .metrics-hero { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; text-align: center; width: 100%; box-sizing: border-box; }
-    .metrics-hero-val { font-size: 2.8rem; font-weight: 800; color: var(--accent); line-height: 1; }
-    .metrics-hero-sub { font-size: 11px; color: var(--text-muted); margin-top: 5px; }
-    .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .metric-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; text-align: center; }
-    .metric-label { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
-    .metric-value { font-size: 1.4rem; font-weight: 700; }
-    .metric-sub { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
-    .day-row { display: grid; grid-template-columns: 40px 1fr 80px; gap: 4px 6px; margin-bottom: 10px; align-items: center; }
-    .day-label { font-size: 12px; color: var(--text-muted); grid-row: 1; grid-column: 1; align-self: center; }
-    .day-date { grid-row: 1; grid-column: 2 / 4; width: auto; max-width: 160px; box-sizing: border-box; }
-    .day-num { grid-row: 2; grid-column: 2; width: 100%; box-sizing: border-box; }
-    .bar-bg { grid-row: 2; grid-column: 3; background: var(--bar-bg); border-radius: 4px; height: 8px; overflow: hidden; align-self: center; }
-    .bar-fill { height: 100%; border-radius: 4px; transition: width 0.35s; }
-    .reset-btn { padding: 9px 24px; font-size: 13px; border: 1px solid var(--border); border-radius: 8px; background: transparent; cursor: pointer; color: var(--danger); transition: background 0.15s, border-color 0.15s; }
-    .reset-btn:hover { background: var(--danger-dim); border-color: var(--danger); }
-    .gauge-pct { font-size: 2.5rem; font-weight: 700; line-height: 1; }
-    .gauge-sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+  /* Szerkesztés */
+  .edit-mode { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+  .edit-mode .category-item { display: grid; grid-template-columns: 36px minmax(0, 1fr) 44px; align-items: start; gap: 8px 6px; padding: 8px 8px 12px; cursor: default; }
+  .edit-mode .drag-handle { display: grid; place-items: center; height: 44px; color: var(--sub); cursor: grab; touch-action: none; }
+  .edit-mode .cat-info { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 8px; }
+  .edit-mode .cat-name-static, .edit-mode .cat-pts, .edit-mode .cat-count { display: none; }
+  .edit-mode .cat-name-input { display: block; user-select: text; -webkit-user-select: text; }
+  .edit-mode .pts-edit-wrap { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--sub); }
+  .edit-mode .pts-input { width: 64px; text-align: center; user-select: text; -webkit-user-select: text; }
+  .edit-mode .cat-controls { order: 0; }
+  .edit-mode .del-cat-btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9px; color: var(--ink); }
+  .edit-mode .color-palette { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(9, minmax(0, 32px)); justify-content: space-between; gap: 5px; }
+  .color-swatch { width: 100%; aspect-ratio: 1; border-radius: 50%; border: 0; padding: 0; }
+  .color-swatch.none { background: linear-gradient(135deg, transparent 46%, var(--ink) 46% 54%, transparent 54%), var(--field); }
+  .color-swatch.selected { box-shadow: 0 0 0 2px var(--key), 0 0 0 4px var(--ink); }
+  .category-item.dragging { opacity: .45; }
+  .category-item.drag-over { box-shadow: 0 0 0 2px var(--ink); }
+  .edit-tools { display: flex; gap: 8px; padding: 4px 10px 12px; }
+  .edit-tools .btn { flex: 1; }
+  .editing .edit-tools { position: sticky; bottom: 0; z-index: 30; padding: 10px 10px calc(10px + var(--safe-b)); background: var(--bar); border-top: 1px solid var(--rule); }
 
-    /* ── FEJLESZTÉSEK ── */
-    .undo-btn { background: var(--border); color: var(--text); border: none; border-radius: 8px; padding: 9px 12px; cursor: pointer; font-size: 0.95rem; display: none; }
-    .undo-btn.show { display: block; }
-    .save-bar { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
-    .undo-btn, .save-btn, .save-date { height: 40px; }
-    @media (max-width: 440px) {
-      .save-bar { gap: 8px; padding-left: 12px; padding-right: 12px; }
-      .save-bar .today-pts { flex: 0 0 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.1; }
-      .save-bar .today-pts .tp-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
-      .save-bar .today-pts span { font-size: 1.3rem; }
-      .save-date { flex: 1 1 0; min-width: 0; width: auto; padding: 0 8px; font-size: 14px; text-align: center; }
-      .undo-btn { width: 40px; padding: 0; flex: 0 0 40px; }
-      .save-btn { flex: 0 0 auto; padding: 0 14px; }
-    }
-    .banner { background: var(--accent-dim); border: 1px solid var(--accent); color: var(--text); border-radius: var(--radius); padding: 10px 14px; margin: 12px 16px 0; font-size: 0.85rem; display: flex; align-items: center; gap: 10px; }
-    .banner button { margin-left: auto; background: var(--accent); color: #fff; border: none; border-radius: 7px; padding: 6px 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .banner .x { background: transparent; color: var(--text-muted); margin-left: 0; padding: 6px; }
-    .chart { display: flex; align-items: flex-end; gap: 4px; height: 120px; position: relative; margin-top: 18px; }
-    .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
-    .chart-bar { width: 100%; border-radius: 4px 4px 0 0; min-height: 2px; }
-    .chart-lbl { font-size: 9px; color: var(--text-sub); margin-top: 4px; white-space: nowrap; }
-    .chart-target { position: absolute; left: 0; right: 0; border-top: 2px dashed #0d9488; pointer-events: none; }
-    .chart-target span { position: absolute; right: 0; top: -16px; font-size: 10px; color: #0d9488; font-weight: 600; }
-    .forecast { margin-top: 4px; display: grid; gap: 6px; }
-    .forecast-row { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 6px 0; border-bottom: 1px solid var(--border); }
-    .forecast-row:last-child { border-bottom: none; }
-    .share-bar { height: 4px; background: var(--bar-bg); border-radius: 2px; margin: 2px 0 6px; overflow: hidden; }
-    .share-fill { height: 100%; background: var(--accent); }
-    .fill-btn { width: 100%; margin-top: 6px; background: var(--accent-dim); color: var(--accent); border: 1px dashed var(--accent); border-radius: 8px; padding: 9px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  /* Gombok, mezők */
+  .btn { min-height: 46px; padding: 0 16px; border-radius: 11px; border: 1px solid var(--rule); font-size: 16px; font-weight: 500; transition: transform .12s; }
+  .btn.full { width: 100%; }
+  .btn.main, .save-btn, .editing #editToggleBtn { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 600; }
+  .btn:active, .save-btn:active, .step:active { transform: scale(.97); }
+  .fld, .cat-name-input, .pts-input, .day-date, .day-num {
+    min-width: 0; width: 100%; height: 44px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--rule);
+    background: var(--field); color: var(--ink); font-size: 16px; -webkit-appearance: none; appearance: none;
+  }
+  input[type="number"].fld, input[type="number"].day-num, input[type="number"].pts-input { appearance: textfield; -moz-appearance: textfield; }
+  input[type="date"] { position: relative; display: block; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+  input[type="date"]::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+  ::placeholder { color: var(--sub); opacity: 1; }
+
+  /* Alsó sáv */
+  .save-bar { display: none; position: fixed; inset: auto 0 0 0; z-index: 40; padding: 8px 10px calc(8px + var(--safe-b)); background: var(--bar); border-top: 1px solid var(--rule); }
+  .save-bar.visible { display: block; }
+  .tab-other .save-bar.visible, .editing .save-bar.visible { display: none; }
+  .bar-row { display: flex; align-items: center; gap: 8px; }
+  .bar-row + .bar-row { margin-top: 8px; }
+  .sel-info { flex: 1; min-width: 0; line-height: 1.2; }
+  #selName { display: block; font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #selPts { font-size: 14px; color: var(--sub); }
+  .step { width: 48px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 9px; background: var(--key); border: 1px solid var(--rule); transition: transform .12s; }
+  #selCount { width: 60px; flex: none; text-align: center; font-weight: 600; font-size: 18px; padding: 0 4px; }
+  .empty-sel .step, .empty-sel #selCount { visibility: hidden; }
+  .empty-sel #selName { font-weight: 500; color: var(--sub); }
+  #saveDate { flex: 1 1 0; }
+  #undoBtn { visibility: hidden; }
+  #undoBtn.show { visibility: visible; }
+  .save-btn { height: 44px; padding: 0 20px; border-radius: 9px; font-size: 16px; }
+
+  /* Összesítő, előzmények */
+  .stats, .met { display: grid; gap: 6px; }
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .met { grid-template-columns: 1fr 1fr; padding: 0 10px 22px; }
+  .stats div, .met div { min-width: 0; padding: 12px 14px; border-radius: 11px; background: var(--key); }
+  .stats b, .met b { display: block; font-size: 24px; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+  .stats span, .met span { font-size: 14px; line-height: 1.25; color: var(--sub); }
+  .met div.ok { background: var(--c); color: var(--on); }
+  .met div.ok span { color: var(--on); }
+  .day-title { padding: 6px 0 10px; font-size: 15px; color: var(--sub); }
+  .range { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .range label { min-width: 0; font-size: 14px; color: var(--sub); }
+  .range .fld { margin-top: 4px; }
+  .range .btn { grid-column: 1 / -1; }
+  .dr-top { display: flex; align-items: baseline; gap: 10px; padding: 18px 0 8px; }
+  .dr-top b { font-size: 34px; font-weight: 600; line-height: 1; }
+  .history-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: 15px; }
+  .history-row span:first-child { min-width: 0; overflow-wrap: anywhere; }
+  .history-row span:last-child { flex: none; font-variant-numeric: tabular-nums; }
+  .share-bar { height: 6px; margin: 6px 0 12px; border-radius: 3px; background: var(--field); overflow: hidden; }
+  .share-fill { height: 100%; border-radius: 3px; background: var(--c, var(--ink)); }
+  .history-day { border-bottom: 1px solid var(--rule); }
+  .history-day-header { min-height: 50px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
+  .hd-date { min-width: 0; font-weight: 500; }
+  .hd-total { flex: none; display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+  .hd-total i { width: 12px; height: 12px; border-radius: 4px; background: var(--c); }
+  .history-day-body { display: none; padding: 0 0 12px; }
+  .history-day-body.open { display: block; }
+  .history-day-body .history-row { color: var(--sub); padding: 7px 0; border: 0; }
+  .empty { padding: 14px 0; font-size: 15px; color: var(--sub); }
+  #pg-elozmenyek .sec:first-child { padding-top: 10px; }
+  #pk-target-info { margin-bottom: 14px; }
+  .clear-btn { margin-top: 18px; min-height: 44px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--rule); font-size: 15px; font-weight: 500; }
+  .chart { position: relative; display: flex; align-items: flex-end; gap: 4px; height: 140px; }
+  .chart-col { flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; }
+  .chart-bar { width: 100%; min-height: 3px; border-radius: 5px 5px 0 0; }
+  .chart-target { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--sub); font-size: 13px; line-height: 1; }
+  .chart-target span { position: absolute; right: 0; bottom: 4px; padding: 2px 5px; border-radius: 5px; background: var(--paper); color: var(--ink); }
+  .chart-lbl { flex: 1; min-width: 0; padding-top: 4px; text-align: center; font-size: 12px; color: var(--sub); font-variant-numeric: tabular-nums; }
+
+  /* Kalkulátor */
+  .tot { margin: 6px 10px; padding: 18px 16px; border-radius: 14px; background: var(--lv); color: var(--on); transition: background-color .25s; }
+  .tot .big { font-size: 62px; overflow-wrap: anywhere; }
+  .tot p { margin-top: 6px; font-size: 16px; font-weight: 500; }
+  .sec-btn { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-size: 17px; font-weight: 600; text-align: left; }
+  #pk-chevron { transition: transform .2s; }
+  #pk-chevron.open { transform: rotate(90deg); }
+  .set-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 8px; padding: 6px 0 12px; }
+  .set-grid label { font-size: 14px; color: var(--sub); }
+  .set-grid .fld { margin-top: 4px; }
+  .day-row { display: grid; grid-template-columns: 46px 126px 68px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 50px; border-bottom: 1px solid var(--rule); }
+  .day-label { font-size: 15px; white-space: nowrap; }
+  .day-date, .day-num { height: 38px; padding: 0 9px; }
+  .day-num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar-bg { height: 12px; border-radius: 4px; background: var(--field); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width .25s, background-color .25s; }
+  .days-btn { margin-top: 12px; }
+  .fc { list-style: none; border-top: 1px solid var(--rule); margin-top: 10px; }
+  .fc li { display: grid; grid-template-columns: 52px 1fr auto; align-items: baseline; gap: 8px; padding: 11px 0; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+  .fc b { font-weight: 600; }
+  .fc span { color: var(--sub); font-size: 15px; }
+
+  /* Üzenetek */
+  .banner { display: flex; align-items: center; gap: 6px; margin: 4px 10px; padding: 6px 6px 6px 12px; border-radius: 11px; background: var(--field); font-size: 14px; line-height: 1.3; }
+  .banner span { flex: 1; }
+  .banner button { min-height: 44px; padding: 0 10px; font-weight: 600; }
+  #toast { position: fixed; left: 50%; bottom: calc(140px + var(--safe-b)); z-index: 70; transform: translateX(-50%); max-width: calc(100vw - 40px); padding: 11px 18px; border-radius: 11px; background: var(--ink); color: var(--paper); font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s; }
+
+  @media (min-width: 700px) {
+    .category-list:not(.edit-mode) { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(96px, auto); }
+    .nav { padding-left: 20px; padding-right: 14px; }
+    .pg-tabs, .read, .category-list, .edit-tools, .sec, .met, .save-bar { padding-left: 20px; padding-right: 20px; }
+    .tot, .banner { margin-left: 20px; margin-right: 20px; }
+    .met { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .save-bar.visible { display: flex; gap: 24px; }
+    .bar-row { flex: 1; }
+    .bar-row + .bar-row { margin-top: 0; }
+    #pg-rogzit { padding-bottom: calc(80px + var(--safe-b)); }
+    #toast { bottom: calc(84px + var(--safe-b)); }
+    .range { grid-template-columns: minmax(0, 200px) minmax(0, 200px) auto; align-items: end; justify-content: start; }
+    .range .btn { grid-column: auto; }
+    .set-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; }
+    .day-row { grid-template-columns: 60px 150px 90px minmax(0, 1fr); gap: 14px; }
+    .btn.full { width: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } }
   </style>
 </head>
 <body>
 
-<!-- NAV -->
-<div class="nav">
-  <span class="nav-title">VB</span>
+<header class="nav">
   <div class="nav-tabs">
-    <div class="nav-tab active" onclick="switchApp('pg', this)">⭐ Pontgyűjtő</div>
-    <div class="nav-tab" onclick="switchApp('pk', this)">📊 Kalkulátor</div>
+    <button type="button" class="nav-tab active" onclick="switchApp('pg', this)">Pontgyűjtő</button>
+    <button type="button" class="nav-tab" onclick="switchApp('pk', this)">Kalkulátor</button>
   </div>
-  <button class="theme-btn" onclick="cycleTheme()" id="themeBtn">🌓</button>
-  <div style="position:relative">
-    <button class="theme-btn" onclick="toggleMenu()" id="menuBtn">⚙️</button>
-    <div id="settingsMenu" style="display:none;position:absolute;right:0;top:44px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px;min-width:160px;z-index:999;box-shadow:0 8px 24px rgba(0,0,0,0.3);">
-      <button onclick="location.reload();toggleMenu()" style="width:100%;text-align:left;background:none;border:none;color:var(--text);padding:10px 12px;cursor:pointer;border-radius:8px;font-size:0.9rem;display:flex;align-items:center;gap:10px;">🔄 Frissítés</button>
-      <button onclick="exportData();toggleMenu()" style="width:100%;text-align:left;background:none;border:none;color:var(--text);padding:10px 12px;cursor:pointer;border-radius:8px;font-size:0.9rem;display:flex;align-items:center;gap:10px;">💾 Mentés fájlba</button>
-      <label style="width:100%;text-align:left;background:none;border:none;color:var(--text);padding:10px 12px;cursor:pointer;border-radius:8px;font-size:0.9rem;display:flex;align-items:center;gap:10px;">📂 Visszatöltés<input type="file" accept=".json" onchange="importData(this);toggleMenu()" style="display:none"></label>
-      <button onclick="setupSync();toggleMenu()" style="width:100%;text-align:left;background:none;border:none;color:var(--text);padding:10px 12px;cursor:pointer;border-radius:8px;font-size:0.9rem;display:flex;align-items:center;gap:10px;">☁️ Felhő szinkron <span id="syncState" style="margin-left:auto;font-size:0.75rem;color:var(--text-muted)"></span></button>
+  <button type="button" class="icon-btn" id="menuBtn" onclick="toggleMenu()" aria-label="Beállítások menü" aria-expanded="false" aria-controls="settingsMenu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
+  <div class="menu" id="settingsMenu" style="display:none">
+    <div class="themes" role="group" aria-label="Megjelenés">
+      <button type="button" data-t="dark" onclick="applyTheme('dark')">Sötét</button>
+      <button type="button" data-t="soft" onclick="applyTheme('soft')">Közepes</button>
+      <button type="button" data-t="light" onclick="applyTheme('light')">Világos</button>
     </div>
+    <button type="button" class="menu-item" onclick="location.reload();toggleMenu()">Frissítés</button>
+    <button type="button" class="menu-item" onclick="exportData();toggleMenu()">Mentés fájlba</button>
+    <label class="menu-item">Visszatöltés fájlból<input type="file" accept=".json" onchange="importData(this);toggleMenu()"></label>
+    <button type="button" class="menu-item" onclick="setupSync();toggleMenu()">Felhő szinkron <span id="syncState"></span></button>
   </div>
-</div>
+</header>
 
-<!-- ══════════════ PONTGYŰJTŐ ══════════════ -->
-<div id="pg" class="app-section active">
-  <header>
-    <h1>⭐ Pontgyűjtő</h1>
-    <span id="pg-today-date"></span>
-  </header>
+<main id="pg" class="app-section active">
   <div class="pg-tabs">
-    <div class="pg-tab active" onclick="pgShowTab('rogzit', this)">Rögzítés</div>
-    <div class="pg-tab" onclick="pgShowTab('osszesito', this)">Összesítő</div>
-    <div class="pg-tab" onclick="pgShowTab('elozmenyek', this)">Előzmények</div>
+    <button type="button" class="pg-tab active" onclick="pgShowTab('rogzit', this)">Rögzítés</button>
+    <button type="button" class="pg-tab" onclick="pgShowTab('osszesito', this)">Összesítő</button>
+    <button type="button" class="pg-tab" onclick="pgShowTab('elozmenyek', this)">Előzmények</button>
   </div>
 
   <div id="pg-rogzit" class="pg-page active">
-    <div class="page-wrap" style="padding-top:12px;">
-      <div class="edit-toggle-bar">
-        <button class="edit-toggle-btn" id="editToggleBtn" onclick="pgToggleEdit()">✏️ Szerkesztés</button>
-      </div>
-      <div class="category-list" id="categoryList"></div>
-      <button class="add-cat-btn" id="addCatBtn" onclick="pgAddCategory()" style="display:none">＋ Új kategória</button>
+    <div class="read">
+      <div class="read-top"><span class="big" id="livePts">0</span><span class="hint" id="liveSub"></span></div>
+      <div id="liveCubes"></div>
+    </div>
+    <div class="category-list" id="categoryList"></div>
+    <div class="edit-tools">
+      <button type="button" class="btn" id="addCatBtn" onclick="pgAddCategory()" style="display:none">Új típus</button>
+      <button type="button" class="btn" id="editToggleBtn" onclick="pgToggleEdit()">Típusok szerkesztése</button>
     </div>
   </div>
 
   <div id="pg-osszesito" class="pg-page">
-    <div class="page-wrap" style="padding-top:12px;">
-      <div class="summary-cards">
-        <div class="card"><div class="sc-label">Ma</div><div class="sc-value big" id="s-today">0</div></div>
-        <div class="card"><div class="sc-label">Ezen a héten</div><div class="sc-value" id="s-week">0</div></div>
-        <div class="card"><div class="sc-label">Ebben a hónapban</div><div class="sc-value" id="s-month">0</div></div>
+    <section class="sec">
+      <div class="day-title" id="pg-today-date"></div>
+      <div class="stats">
+        <div><b id="s-today">0</b><span>Ma</span></div>
+        <div><b id="s-week">0</b><span>E héten</span></div>
+        <div><b id="s-month">0</b><span>E hónapban</span></div>
       </div>
-      <div class="date-range-box">
-        <div class="dr-label">Egyéni időszak</div>
-        <div class="dr-row">
-          <input type="date" id="rangeFrom">
-          <span style="color:var(--text-sub);font-size:0.82rem;">–</span>
-          <input type="date" id="rangeTo">
-          <button class="dr-btn" onclick="pgCalcRange()">Mutat</button>
-        </div>
-        <div class="dr-result" id="drResult">
-          <div class="dr-total" id="drTotal">0</div>
-          <div class="dr-days" id="drDays"></div>
-          <div id="drBreakdown"></div>
-        </div>
+    </section>
+    <section class="sec">
+      <h2>Mai bontás</h2>
+      <div id="todayBreakdown"></div>
+    </section>
+    <section class="sec">
+      <h2>Egyéni időszak</h2>
+      <div class="range">
+        <label>Ettől<input type="date" class="fld" id="rangeFrom"></label>
+        <label>Eddig<input type="date" class="fld" id="rangeTo"></label>
+        <button type="button" class="btn" onclick="pgCalcRange()">Mutat</button>
       </div>
-      <div class="section-box">
-        <div class="section-title">Mai bontás</div>
-        <div id="todayBreakdown"></div>
+      <div id="drResult" style="display:none">
+        <div class="dr-top"><b id="drTotal">0</b><span id="drDays"></span></div>
+        <div id="drBreakdown"></div>
       </div>
-    </div>
+    </section>
   </div>
 
   <div id="pg-elozmenyek" class="pg-page">
-    <div class="page-wrap" style="padding-top:12px;">
-      <div class="section-box" style="margin-bottom:12px;">
-        <div class="section-title">Utolsó 14 nap</div>
-        <div id="historyChart"></div>
-      </div>
-      <div class="history-list" id="historyList"></div>
-      <button class="clear-btn" onclick="pgClearAll()">🗑 Összes adat törlése</button>
-    </div>
+    <section class="sec">
+      <h2>Utolsó 14 nap</h2>
+      <div id="historyChart"></div>
+    </section>
+    <section class="sec">
+      <h2>Napok</h2>
+      <div id="historyList" class="history-list"></div>
+      <button type="button" class="clear-btn" onclick="pgClearAll()">Összes adat törlése</button>
+    </section>
   </div>
-</div>
+</main>
 
-<!-- ══════════════ KALKULÁTOR ══════════════ -->
-<div id="pk" class="app-section">
-  <div class="page-wrap">
-    <div class="pk-h1">📊 Etup Pont Kalkulátor</div>
-    <div class="card">
-      <div class="settings-toggle" onclick="pkToggleSettings()">
-        <span id="pk-chevron">▾</span> Beállítások
+<main id="pk" class="app-section">
+  <div id="pk-summary-cards"></div>
+  <section class="sec">
+    <h2>Összesített teljesítmény</h2>
+    <div id="pk-gauge"></div>
+  </section>
+  <section class="sec">
+    <h2>Napi bevitel</h2>
+    <div id="pk-days-list"></div>
+    <div class="days-btn"><button type="button" class="btn full" onclick="pkFillToday()">Mai dátum a következő üres napra</button></div>
+  </section>
+  <section class="sec">
+    <h2>Előrejelzés</h2>
+    <div id="pk-forecast"></div>
+  </section>
+  <section class="sec">
+    <button type="button" class="sec-btn" onclick="pkToggleSettings()" aria-controls="pk-settings">Etup beállításai<svg id="pk-chevron" class="ic open" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div id="pk-settings">
+      <div class="set-grid">
+        <label>Etup hossza (nap)<input type="number" class="fld" id="etup-days" min="1" value="7" step="1" oninput="pkRebuildDays()"></label>
+        <label>Eltelt napok<input type="number" class="fld" id="elapsed-days" min="1" value="1" step="1" oninput="pkRecalc()"></label>
+        <label>80%, pont naponta<input type="number" class="fld" id="rate-80" min="0.5" value="103" step="0.5" oninput="pkRecalc()"></label>
+        <label>100%, pont naponta<input type="number" class="fld" id="rate-100" min="0.5" value="130" step="0.5" oninput="pkRecalc()"></label>
+        <label>120%, pont naponta<input type="number" class="fld" id="rate-120" min="0.5" value="156" step="0.5" oninput="pkRecalc()"></label>
       </div>
-      <div id="pk-settings">
-        <div class="settings-grid">
-          <div class="setting-item"><label>Etup hossza (nap)</label><input type="number" id="etup-days" min="1" value="7" step="1" oninput="pkRebuildDays()"></div>
-          <div class="setting-item"><label>Eltelt napok</label><input type="number" id="elapsed-days" min="1" value="1" step="1" oninput="pkRecalc()"></div>
-          <div class="setting-item"><label><span class="dot" style="background:#65a30d"></span> 80% – pont/nap</label><input type="number" id="rate-80" min="0.5" value="103" step="0.5" oninput="pkRecalc()"></div>
-          <div class="setting-item"><label><span class="dot" style="background:#0d9488"></span> 100% – pont/nap</label><input type="number" id="rate-100" min="0.5" value="130" step="0.5" oninput="pkRecalc()"></div>
-          <div class="setting-item"><label><span class="dot" style="background:#ea580c"></span> 120% – pont/nap</label><input type="number" id="rate-120" min="0.5" value="156" step="0.5" oninput="pkRecalc()"></div>
-        </div>
-        <div class="target-info" id="pk-target-info"></div>
-      </div>
+      <p class="hint" id="pk-target-info"></p>
     </div>
-    <div id="pk-summary-cards"></div>
-    <div class="card"><div class="section-title">Összesített teljesítmény</div><div id="pk-gauge"></div></div>
-    <div class="card"><div class="section-title">Előrejelzés</div><div id="pk-forecast" class="forecast"></div></div>
-    <div class="card"><div class="section-title">Napi bevitel</div>
-      <button class="fill-btn" style="margin:0 0 12px" onclick="pkFillToday()">📅 Mai dátum a következő üres napra</button>
-      <div id="pk-days-list"></div>
+    <button type="button" class="btn full" onclick="pkReset()">Új etup indítása</button>
+  </section>
+  <section class="sec">
+    <h2>Korábbi etupok</h2>
+    <div id="pk-archive" class="history-list"></div>
+  </section>
+  <section class="sec">
+    <h2>Régi etup hozzáadása a Pontgyűjtőből</h2>
+    <div class="range">
+      <label>Ettől<input type="date" class="fld" id="arcFrom"></label>
+      <label>Eddig<input type="date" class="fld" id="arcTo"></label>
+      <button type="button" class="btn" onclick="pkArchiveRange()">Hozzáad</button>
     </div>
-    <div style="text-align:center; margin-bottom:1rem;">
-      <button onclick="pkReset()" class="reset-btn">🔄 Új etup indítása</button>
-    </div>
-    <div class="card"><div class="section-title">Korábbi etupok</div><div id="pk-archive" class="history-list"></div>
-      <div class="date-range-box" style="margin:12px 0 0">
-        <div class="dr-label">Régi etup hozzáadása a Pontgyűjtőből</div>
-        <div class="dr-row">
-          <input type="date" id="arcFrom">
-          <span style="color:var(--text-sub);font-size:0.82rem;">–</span>
-          <input type="date" id="arcTo">
-          <button class="dr-btn" onclick="pkArchiveRange()">Hozzáad</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+  </section>
+</main>
 
-<!-- SAVE BAR -->
 <div class="save-bar visible" id="saveBar">
-  <div class="today-pts"><small class="tp-label">Pontok</small> <span id="livePts">0</span></div>
-  <input type="date" class="save-date" id="saveDate" onchange="pgOnDateChange()">
-  <button class="undo-btn" id="undoBtn" onclick="pgUndo()" title="Visszavonás">↶</button>
-  <button class="save-btn" onclick="pgSaveDay()">Mentés ✓</button>
+  <div class="bar-row empty-sel" id="selRow">
+    <div class="sel-info"><span id="selName">Koppints egy típusra</span><span id="selPts"></span></div>
+      <button type="button" class="step" onclick="pgSelAdjust(-1)" aria-label="Eggyel kevesebb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <input type="number" id="selCount" class="fld" inputmode="numeric" min="0" aria-label="Darabszám" onfocus="pgPushUndo()" onclick="this.select()" oninput="pgSelSet(this.value)" onblur="pgUpdateUI()">
+      <button type="button" class="step" onclick="pgSelAdjust(1)" aria-label="Eggyel több"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <div class="bar-row">
+    <input type="date" id="saveDate" class="fld" aria-label="Melyik napra" onchange="pgOnDateChange()">
+    <button type="button" class="icon-btn" id="undoBtn" onclick="pgUndo()" aria-label="Visszavonás"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
+    <button type="button" class="save-btn" onclick="pgSaveDay()">Mentés</button>
+  </div>
 </div>
 
-<div id="toast"></div>
+<div id="toast" role="status"></div>
 
 <script>
 // ══════════════════════════════════════════
 // TÉMA
 // ══════════════════════════════════════════
-const THEMES = ['dark','soft','light'];
-const THEME_ICONS = { dark:'🌑', soft:'🌓', light:'☀️' };
+const THEME_PAPER = { dark:'#16181d', soft:'#2c313a', light:'#dde0e5' };
 let currentTheme = localStorage.getItem('vb-theme') || 'soft';
 
 function applyTheme(t) {
   currentTheme = t;
   document.documentElement.setAttribute('data-theme', t);
-  document.getElementById('themeBtn').textContent = THEME_ICONS[t];
+  document.querySelector('meta[name="theme-color"]').content = THEME_PAPER[t] || THEME_PAPER.soft;
+  document.querySelectorAll('.themes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
   localStorage.setItem('vb-theme', t);
 }
-function toggleMenu() {
+function toggleMenu(open) {
   const m = document.getElementById('settingsMenu');
-  m.style.display = m.style.display === 'none' ? 'block' : 'none';
+  const show = open === undefined ? m.style.display === 'none' : open;
+  m.style.display = show ? 'block' : 'none';
+  document.getElementById('menuBtn').setAttribute('aria-expanded', show);
 }
 document.addEventListener('click', e => {
-  if (!document.getElementById('menuBtn').contains(e.target) && !document.getElementById('settingsMenu').contains(e.target)) {
-    document.getElementById('settingsMenu').style.display = 'none';
-  }
+  if (!document.getElementById('menuBtn').contains(e.target) && !document.getElementById('settingsMenu').contains(e.target)) toggleMenu(false);
 });
 function exportData() {
   const data = {
@@ -419,7 +441,7 @@ function exportData() {
   a.href = URL.createObjectURL(new Blob([json], {type:'application/json'}));
   a.download = name;
   a.click();
-  showToast('Mentve! ✓');
+  showToast('Mentve');
 }
 function importData(input) {
   const file = input.files[0]; if(!file) return;
@@ -432,16 +454,12 @@ function importData(input) {
       if(data.etup_kalkulator) localStorage.setItem('etup_kalkulator', data.etup_kalkulator);
       if(data.etup_archive) localStorage.setItem('etup_archive', data.etup_archive);
       if(data['vb-theme']) localStorage.setItem('vb-theme', data['vb-theme']);
-      showToast('Visszatöltve! ✓');
+      showToast('Visszatöltve');
       setTimeout(() => location.reload(), 800);
     } catch(err) { alert('Hibás fájl!'); }
   };
   reader.readAsText(file);
   input.value = '';
-}
-function cycleTheme() {
-  const next = THEMES[(THEMES.indexOf(currentTheme) + 1) % THEMES.length];
-  applyTheme(next);
 }
 applyTheme(currentTheme);
 
@@ -450,18 +468,29 @@ applyTheme(currentTheme);
 // ══════════════════════════════════════════
 const SYNC_KEYS = ['pontHistory', 'pontConfig', 'etup_kalkulator', 'etup_archive'];
 const _setItem = Storage.prototype.setItem, _removeItem = Storage.prototype.removeItem;
-let syncTimer = null;
+let syncTimer = null, syncPulling = false, syncAgain = false;
 // betöltés közbeni írások (pl. a kalkulátor újraszámolása) ne számítsanak módosításnak,
 // különben egy üres eszköz felülírná a felhőt
 let syncReady = false;
 function syncUrl() { return localStorage.getItem('vb-syncUrl') || ''; }
+// Egyeztetett-e már ez az eszköz ezzel a felhővel? Ha nem, csak összefésülhet, felül nem írhatja.
+function syncKnown() { return !!syncUrl() && localStorage.getItem('vb-synced') === syncUrl(); }
+function markSynced() { _setItem.call(localStorage, 'vb-synced', syncUrl()); }
+// egyszeri átállás: ami eddig is szinkronizált, az ismert eszköz
+if (localStorage.getItem('vb-synced') === null)
+  _setItem.call(localStorage, 'vb-synced', localStorage.getItem('vb-updated') ? syncUrl() : '');
 function setSyncState(t) { const el = document.getElementById('syncState'); if (el) el.textContent = t; }
 function markDirty() {
   if (!syncReady) return;
-  _setItem.call(localStorage, 'vb-updated', String(Date.now()));
+  const prev = Number(localStorage.getItem('vb-updated') || 0);
+  _setItem.call(localStorage, 'vb-updated', String(Math.max(Date.now(), prev + 1)));
   if (!syncUrl()) return;
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(syncPush, 1500);
+  syncTimer = setTimeout(() => {
+    if (syncPulling) syncAgain = true;
+    else if (syncKnown()) syncPush();
+    else syncPull();
+  }, 1500);
 }
 Storage.prototype.setItem = function(k, v) {
   const changed = this === localStorage && SYNC_KEYS.includes(k) && this.getItem(k) !== String(v);
@@ -484,29 +513,98 @@ async function syncPush() {
   setSyncState('…');
   try {
     // text/plain → nincs CORS preflight, az Apps Script így fogadja
-    await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(syncSnapshot()) });
-    setSyncState('✓');
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(syncSnapshot()) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    if (url === syncUrl()) markSynced();
+    setSyncState('bekapcsolva');
   } catch (e) { setSyncState('offline'); }
+}
+// A felhő az alap; rákerül, amit itt a letöltés közben módosítottak (now − base),
+// új eszköznél pedig azok a napok és etupok, amik a felhőben nincsenek meg.
+function syncMerge(remote, base, now, known) {
+  const P = (s, d) => { try { return JSON.parse(s) || d; } catch (e) { return d; } };
+  const out = {};
+  SYNC_KEYS.forEach(k => out[k] = remote[k] != null ? remote[k] : known ? null : now[k]);
+  if (known && now.pontConfig !== base.pontConfig) out.pontConfig = now.pontConfig;
+  const rH = P(remote.pontHistory, {}), bH = P(base.pontHistory, {}), nH = P(now.pontHistory, {});
+  const localOnly = known ? [] : Object.keys(bH).filter(d => !rH[d]);
+  let hChanged = localOnly.length > 0;
+  localOnly.forEach(d => rH[d] = { ...bH[d] });
+  new Set([...Object.keys(bH), ...Object.keys(nH)]).forEach(d => {
+    const b = bH[d] || {}, n = nH[d] || {}; let touched = false;
+    new Set([...Object.keys(b), ...Object.keys(n)]).forEach(id => {
+      const delta = (n[id] || 0) - (b[id] || 0);
+      if (!delta) return;
+      touched = true;
+      rH[d] = { ...rH[d], [id]: Math.max(0, ((rH[d] || {})[id] || 0) + delta) };
+    });
+    if (touched) { hChanged = true; if (!Object.values(rH[d]).some(v => v > 0)) delete rH[d]; }
+  });
+  if (hChanged) out.pontHistory = JSON.stringify(rH);
+  if (!known && remote.pontConfig != null && localOnly.length) {
+    const rc = P(remote.pontConfig, []), ids = rc.map(c => c.id);
+    const extra = pgLoadConfig().filter(c => !ids.includes(c.id) && localOnly.some(d => bH[d][c.id] > 0));
+    if (extra.length) out.pontConfig = JSON.stringify([...rc, ...extra]);
+  }
+  if (known && now.etup_kalkulator !== base.etup_kalkulator) {
+    const r = P(remote.etup_kalkulator, null), b = P(base.etup_kalkulator, {}), n = P(now.etup_kalkulator, {});
+    if (!r) out.etup_kalkulator = now.etup_kalkulator;
+    else {
+      Object.keys(n).forEach(k => {
+        if (!Array.isArray(n[k])) { if (n[k] !== b[k]) r[k] = n[k]; return; }
+        const ra = r[k] || [], ba = b[k] || [];
+        r[k] = Array.from({ length: Math.max(n[k].length, ra.length) }, (_, i) =>
+          i < n[k].length && n[k][i] !== ba[i] ? n[k][i] : ra[i] ?? n[k][i]);
+      });
+      out.etup_kalkulator = JSON.stringify(r);
+    }
+  }
+  const J = s => P(s, []).map(e => JSON.stringify(e));
+  const rA = J(remote.etup_archive), bA = J(base.etup_archive), nA = J(now.etup_archive);
+  const added = nA.filter(e => !rA.includes(e) && (!known || !bA.includes(e)));
+  const removed = bA.filter(e => !nA.includes(e));
+  if (added.length || removed.some(e => rA.includes(e))) {
+    const first = e => (e.dates || []).filter(Boolean).sort()[0] || e.closed || '';
+    out.etup_archive = JSON.stringify([...added, ...rA.filter(e => !removed.includes(e))]
+      .map(e => JSON.parse(e)).sort((a, b) => first(b).localeCompare(first(a))));
+  }
+  return out;
 }
 async function syncPull() {
   const url = syncUrl(); if (!url) return;
+  if (syncPulling) { syncAgain = true; return; }
+  syncPulling = true; syncAgain = false; clearTimeout(syncTimer);
   setSyncState('…');
+  const base = syncSnapshot(), known = syncKnown();
+  const ctl = new AbortController(), timeout = setTimeout(() => ctl.abort(), 30000);
+  let reloading = false;
   try {
-    const remote = await (await fetch(url)).json();
-    let localUpd = Number(localStorage.getItem('vb-updated') || 0);
-    // a szinkron előtti régi adatoknak még nincs időbélyege
-    if (!localUpd && localStorage.getItem('pontHistory')) {
-      localUpd = Date.now(); _setItem.call(localStorage, 'vb-updated', String(localUpd));
-    }
-    if (remote && remote.updated > localUpd) {
-      SYNC_KEYS.forEach(k => { if (remote[k] == null) _removeItem.call(localStorage, k); else _setItem.call(localStorage, k, remote[k]); });
-      _setItem.call(localStorage, 'vb-updated', String(remote.updated));
-      location.reload();
-      return;
-    }
-    if (!remote || !remote.updated || remote.updated < localUpd) await syncPush();
-    setSyncState('✓');
+    const r = await fetch(url, { signal: ctl.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const remote = await r.json();
+    clearTimeout(timeout);
+    if (url !== syncUrl()) { syncAgain = true; return; }
+    const now = syncSnapshot();
+    if (!remote || !remote.updated) {
+      // üres felhő: az itteni adat kerül fel
+      if (!now.updated && now.pontHistory) _setItem.call(localStorage, 'vb-updated', String(Date.now()));
+      if (now.updated || now.pontHistory) { await syncPush(); return; }
+    } else if (!known || remote.updated > base.updated) {
+      const out = syncMerge(remote, base, now, known);
+      const same = SYNC_KEYS.every(k => out[k] == remote[k]), changed = SYNC_KEYS.some(k => out[k] != now[k]);
+      SYNC_KEYS.forEach(k => { if (out[k] == null) _removeItem.call(localStorage, k); else _setItem.call(localStorage, k, out[k]); });
+      _setItem.call(localStorage, 'vb-updated', String(same ? remote.updated : Math.max(Date.now(), remote.updated + 1)));
+      markSynced();
+      if (changed) { reloading = true; location.reload(); return; }
+      if (!same) { await syncPush(); return; }
+    } else if (remote.updated < now.updated) { await syncPush(); return; }
+    markSynced();
+    setSyncState('bekapcsolva');
   } catch (e) { setSyncState('offline'); }
+  finally {
+    clearTimeout(timeout);
+    if (!reloading) { syncPulling = false; if (syncAgain) syncPull(); }
+  }
 }
 function setupSync() {
   const cur = syncUrl();
@@ -519,8 +617,8 @@ function setupSync() {
   if (u) { showToast('Szinkron bekapcsolva'); syncPull(); }
 }
 window.addEventListener('load', () => {
-  if (syncUrl()) syncPull().finally(() => syncReady = true);
-  else syncReady = true;
+  syncReady = true; // innentől minden írás a felhasználóé, a letöltés közbeni is
+  if (syncUrl()) syncPull();
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && syncUrl()) syncPull(); });
 
@@ -533,7 +631,7 @@ window.addEventListener('load', () => {
   if (Date.now() - last < 7 * 864e5) return;
   const b = document.createElement('div');
   b.className = 'banner'; b.id = 'backupBanner';
-  b.innerHTML = `<span>💾 ${last ? 'Több mint 7 napja' : 'Még sosem'} mentettél biztonsági másolatot.</span><button onclick="exportData()">Mentés</button><button class="x" onclick="this.parentElement.remove()">✕</button>`;
+  b.innerHTML = `<span>${last ? 'Több mint 7 napja' : 'Még sosem'} mentettél biztonsági másolatot.</span><button onclick="exportData()">Mentés</button><button class="x" aria-label="Bezárás" onclick="this.parentElement.remove()">${ic('M6 6l12 12M18 6 6 18')}</button>`;
   document.querySelector('.nav').after(b);
 });
 
@@ -554,6 +652,7 @@ function switchApp(id, tabEl) {
   else document.querySelectorAll('.nav-tab')[APP_ORDER.indexOf(id)].classList.add('active');
   document.getElementById('saveBar').className = 'save-bar' + (id === 'pg' ? ' visible' : '');
   if (id === 'pk') setTimeout(() => { if (typeof pkSyncAll === 'function') pkSyncAll(); }, 50);
+  if (id === 'pg' && typeof pgUpdateUI === 'function') pgUpdateUI();
 }
 // swipe navigáció
 (function() {
@@ -579,6 +678,24 @@ function fmt(n) { const v = parseFloat(n); return Number.isInteger(v) ? v : v.to
 // helyi idő szerinti YYYY-MM-DD (a toISOString UTC-t ad, éjfél után rossz napot)
 function localKey(d) { return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function ic(d) { return `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; }
+// a kocka színe = az elért szint színe
+const LEVELS = [[120,'#f0702a'],[100,'#14a394'],[80,'#79b81c'],[50,'#a855f7'],[0,'#818cf8']];
+function lvColor(pct) { return (LEVELS.find(l => pct >= l[0]) || LEVELS[4])[1]; }
+// 13 kocka = 130%; a színt (--lv) a hívó állítja a tárolón
+function cubes(pct, vals) {
+  let s = '';
+  for (let i = 0; i < 13; i++) s += `<i style="--f:${Math.max(0, Math.min(1, (pct - i*10)/10)).toFixed(3)}"></i>`;
+  const mk = [50,80,100,120].map((p,i) => `<span style="left:${p/130*100}%">${p}%${vals ? `<b>${fmt(vals[i])}</b>` : ''}</span>`).join('');
+  return `<div class="cub">${s}</div><div class="mk${vals ? ' two' : ''}">${mk}</div>`;
+}
+// lenyitható napló sor, billentyűzettel is
+function opener(hdr, body) {
+  const t = () => hdr.setAttribute('aria-expanded', body.classList.toggle('open'));
+  hdr.setAttribute('role','button'); hdr.tabIndex = 0; hdr.setAttribute('aria-expanded','false');
+  hdr.onclick = t;
+  hdr.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } };
+}
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.style.opacity = '1';
@@ -615,10 +732,7 @@ function showToast(msg) {
     try {
       const cfg = JSON.parse(localStorage.getItem('pontConfig'));
       if (!Array.isArray(cfg) || !cfg.length) return DEFAULT_CATEGORIES.map(c=>({...c}));
-      const ids = cfg.map(c=>c.id);
-      const all = [...cfg];
-      DEFAULT_CATEGORIES.forEach(d => { if (!ids.includes(d.id)) all.push({...d}); });
-      return all.length ? all : DEFAULT_CATEGORIES.map(c=>({...c}));
+      return cfg;
     } catch(e) { localStorage.removeItem('pontConfig'); return DEFAULT_CATEGORIES.map(c=>({...c})); }
   }
   function pgSaveConfig() {
@@ -671,55 +785,54 @@ function showToast(msg) {
 
   window.pgToggleEdit = function() {
     pgEditMode = !pgEditMode;
-    const btn = document.getElementById('editToggleBtn');
-    const list = document.getElementById('categoryList');
-    btn.textContent = pgEditMode ? '✓ Kész' : '✏️ Szerkesztés';
-    btn.classList.toggle('active', pgEditMode);
-    list.classList.toggle('edit-mode', pgEditMode);
+    document.getElementById('editToggleBtn').textContent = pgEditMode ? 'Kész' : 'Típusok szerkesztése';
     document.getElementById('addCatBtn').style.display = pgEditMode ? 'block' : 'none';
-    if (!pgEditMode) {
-      pgCommitEdits();
-      pgSaveConfig(); pgBuildList(); pgUpdateUI();
-    }
+    document.body.classList.toggle('editing', pgEditMode);
+    if (!pgEditMode) { pgCommitEdits(); pgSaveConfig(); }
+    pgBuildList(); pgUpdateUI();
   };
+
+  // az utoljára koppintott típus, ezt mutatja az alsó sáv
+  let pgSel = null, pgSelTyping = false;
+  window.pgTapKey = function(id) { pgSel = id; pgAdjust(id, 1); };
+  window.pgSelAdjust = function(d) { if (pgSel) pgAdjust(pgSel, d); };
+  window.pgSelSet = function(v) { if (!pgSel) return; pgSelTyping = true; pgSetCount(pgSel, v); pgSelTyping = false; };
+  function pgHex(cat) { const c = cat.color && COLORS.find(x => x.key === cat.color); return c ? c.hex : '#94a3b8'; }
+  const COLOR_NAMES = { red:'piros', orange:'narancs', yellow:'sárga', green:'zöld', teal:'türkiz', blue:'kék', purple:'lila', pink:'rózsaszín' };
 
   function pgBuildList() {
     const el = document.getElementById('categoryList');
     el.innerHTML = '';
-    if (pgEditMode) el.classList.add('edit-mode'); else el.classList.remove('edit-mode');
+    el.classList.toggle('edit-mode', pgEditMode);
     CATEGORIES.forEach((cat, idx) => {
       const div = document.createElement('div');
-      div.className = 'category-item'; div.dataset.idx = idx; div.draggable = true;
-      const color = cat.color ? COLORS.find(c=>c.key===cat.color) : null;
-      if (color) { div.style.borderColor = color.hex+'60'; div.style.background = color.hex+'10'; }
-      const swatches = `<div class="color-swatch none ${!cat.color?'selected':''}" data-color=""></div>` +
-        COLORS.map(c=>`<div class="color-swatch ${cat.color===c.key?'selected':''}" data-color="${c.key}" style="background:${c.hex}"></div>`).join('');
+      div.className = 'category-item'; div.dataset.idx = idx; div.dataset.id = cat.id; div.draggable = pgEditMode;
+      div.style.setProperty('--c', pgHex(cat));
+      const sw = (key, hex, name) => `<button type="button" class="color-swatch${key?'':' none'}${(cat.color||'')===key?' selected':''}" data-color="${key}" aria-label="${name}" aria-pressed="${(cat.color||'')===key}"${hex?` style="background:${hex}"`:''}></button>`;
+      const swatches = sw('', '', 'Szín nélkül') + COLORS.map(c => sw(c.key, c.hex, COLOR_NAMES[c.key] || c.key)).join('');
       div.innerHTML = `
-        <div class="drag-handle">⠿</div>
+        <div class="drag-handle">${ic('M5 9h14M5 15h14')}</div>
         <div class="cat-info">
           <span class="cat-name cat-name-static">${esc(cat.name)}</span>
-          <input class="cat-name-input" type="text" value="${esc(cat.name)}" data-id="${cat.id}">
-          <div class="cat-pts">${fmt(cat.pts)} pont / db</div>
-          <div class="pts-edit-wrap"><span style="font-size:0.72rem;color:var(--text-muted);">Pont:</span>
-            <input class="pts-input" type="number" min="0" step="0.5" value="${cat.pts}" data-id="${cat.id}">
-          </div>
+          <input class="cat-name-input" type="text" aria-label="Típus neve" value="${esc(cat.name)}" data-id="${cat.id}">
+          <div class="cat-pts">${fmt(cat.pts)} p</div>
+          <div class="pts-edit-wrap"><input class="pts-input" type="number" aria-label="Pont darabonként" min="0" step="0.5" value="${cat.pts}" data-id="${cat.id}"><span>pont</span></div>
           <div class="color-palette">${swatches}</div>
         </div>
         <div class="cat-controls">
-          <button class="del-cat-btn" onclick="pgDeleteCategory('${cat.id}')">✕</button>
-          <button class="btn-minus" onclick="pgAdjust('${cat.id}',-1)">−</button>
-          <input type="number" class="cat-count" id="count-${cat.id}" value="0" min="0" onfocus="pgPushUndo()" onclick="this.select()" oninput="pgSetCount('${cat.id}',this.value)">
-          <button class="btn-plus" onclick="pgAdjust('${cat.id}',1)">+</button>
-          <div class="cat-earned" id="earned-${cat.id}">0 p</div>
+          <button type="button" class="del-cat-btn" aria-label="${esc(cat.name)} törlése" onclick="pgDeleteCategory('${cat.id}')">${ic('M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12')}</button>
+          <input type="number" class="cat-count" id="count-${cat.id}" value="0" readonly tabindex="-1" aria-hidden="true">
         </div>`;
+      if (!pgEditMode) {
+        div.tabIndex = 0; div.setAttribute('role', 'button');
+        div.addEventListener('click', () => pgTapKey(cat.id));
+        div.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pgTapKey(cat.id); } });
+      }
       div.querySelectorAll('.color-swatch').forEach(sw => {
         sw.addEventListener('click', () => {
-          const chosen = sw.dataset.color||null; cat.color = chosen;
-          div.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));
-          sw.classList.add('selected');
-          const col = chosen ? COLORS.find(c=>c.key===chosen) : null;
-          div.style.borderColor = col ? col.hex+'60' : '';
-          div.style.background  = col ? col.hex+'10' : '';
+          cat.color = sw.dataset.color || null;
+          div.querySelectorAll('.color-swatch').forEach(s => { s.classList.toggle('selected', s === sw); s.setAttribute('aria-pressed', s === sw); });
+          div.style.setProperty('--c', pgHex(cat));
           pgSaveConfig();
         });
       });
@@ -765,15 +878,42 @@ function showToast(msg) {
     });
   }
 
+  function pgTargets() {
+    let r100 = 130, r120 = 156;
+    try { const s = JSON.parse(localStorage.getItem('etup_kalkulator')); if (s && s.r100 > 0) r100 = +s.r100; if (s && s.r120 > 0) r120 = +s.r120; } catch(e) {}
+    return { r100, r120 };
+  }
+
   function pgUpdateUI() {
-    let total=0;
+    let total = 0;
     CATEGORIES.forEach(cat => {
-      const c=pgCounts[cat.id]||0, e=c*cat.pts;
-      const ce=document.getElementById('count-'+cat.id), ee=document.getElementById('earned-'+cat.id);
-      if(ce) ce.value=c; if(ee) ee.textContent=fmt(e)+' p';
-      total+=e;
+      const c = pgCounts[cat.id] || 0;
+      total += c * cat.pts;
+      const ce = document.getElementById('count-' + cat.id); if (!ce) return;
+      ce.value = c;
+      const key = ce.closest('.category-item');
+      key.classList.toggle('on', c > 0);
+      key.classList.toggle('sel', cat.id === pgSel);
+      if (!pgEditMode) key.setAttribute('aria-label', `${cat.name}, ${c} db, ${fmt(cat.pts)} pont darabja`);
     });
-    document.getElementById('livePts').textContent=fmt(total);
+
+    // kijelző: a nap pontja, mennyi hiányzik, 13 kocka
+    const { r100, r120 } = pgTargets(), pct = total / r100 * 100;
+    const day = document.getElementById('saveDate').value, today = !day || day === pgTodayKey();
+    const rest = total < r100 ? `még ${fmt(r100 - total)} a 100%-hoz` : total < r120 ? `még ${fmt(r120 - total)} a 120%-hoz` : '120% felett';
+    document.getElementById('livePts').textContent = fmt(total);
+    document.getElementById('liveSub').textContent = (today ? 'pont ma, ' : `pont, ${pgFmtDate(day)} `) + rest;
+    const lc = document.getElementById('liveCubes');
+    lc.style.setProperty('--lv', lvColor(pct));
+    lc.innerHTML = cubes(pct);
+
+    // alsó sáv: az utoljára koppintott típus
+    const sel = CATEGORIES.find(c => c.id === pgSel);
+    if (!sel) pgSel = null;
+    document.getElementById('selRow').classList.toggle('empty-sel', !sel);
+    document.getElementById('selName').textContent = sel ? sel.name : 'Koppints egy típusra';
+    document.getElementById('selPts').textContent = sel ? fmt((pgCounts[sel.id] || 0) * sel.pts) + ' pont' : '';
+    if (!pgSelTyping) document.getElementById('selCount').value = sel ? pgCounts[sel.id] || 0 : '';
   }
 
   // visszavonás: az utolsó 30 állapot
@@ -798,9 +938,8 @@ function showToast(msg) {
   function pgAutoSave() {
     const key = document.getElementById('saveDate').value || pgTodayKey();
     const h = pgGetHistory();
-    if (Object.values(pgCounts).some(v => v > 0)) h[key] = {...pgCounts};
-    else delete h[key];
-    pgSaveHistory(h);
+    if (CATEGORIES.some(c => pgCounts[c.id] > 0)) { h[key] = {...pgCounts}; pgSaveHistory(h); }
+    else if (h[key]) { delete h[key]; pgSaveHistory(h); pkClearDate(key); } // lenullázott nap
   }
 
   function pgGetHistory() { return JSON.parse(localStorage.getItem('pontHistory')||'{}'); }
@@ -809,7 +948,7 @@ function showToast(msg) {
   window.pgOnDateChange = function() {
     const key = document.getElementById('saveDate').value || pgTodayKey();
     const h = pgGetHistory();
-    if (h[key]) pgCounts={...h[key]}; else CATEGORIES.forEach(c=>pgCounts[c.id]=0);
+    pgCounts = h[key] ? {...h[key]} : {};
     pgUndoStack.length = 0; pgUndoBtn();
     pgUpdateUI();
   };
@@ -818,25 +957,25 @@ function showToast(msg) {
     const key = pgTodayKey();
     document.getElementById('saveDate').value = key;
     const h = pgGetHistory();
-    if (h[key]) pgCounts={...h[key]}; else CATEGORIES.forEach(c=>pgCounts[c.id]=0);
+    pgCounts = h[key] ? {...h[key]} : {};
     pgUpdateUI();
   }
 
   window.pgSaveDay = function() {
     const key = document.getElementById('saveDate').value || pgTodayKey();
     const h = pgGetHistory(); h[key]={...pgCounts};
-    pgSaveHistory(h); showToast('Mentve! ✓'); pgUpdateSummary(); pgUpdateHistory();
+    pgSaveHistory(h); showToast('Mentve'); pgUpdateSummary(); pgUpdateHistory();
   };
 
   window.pgCalcRange = function() {
     const from=document.getElementById('rangeFrom').value, to=document.getElementById('rangeTo').value;
     if (!from||!to||from>to){alert('Adj meg érvényes időszakot!');return;}
-    const h=pgGetHistory(), today=pgTodayKey();
+    const h=pgGetHistory();
     let total=0,dayCount=0; const catTotals={};
     const cur=new Date(from+'T00:00'), end=new Date(to+'T00:00');
     while(cur<=end){
       const k=localKey(cur);
-      const dc=k===today?pgCounts:(h[k]||null);
+      const dc=h[k]||null;
       if(dc){dayCount++;CATEGORIES.forEach(cat=>{const c=dc[cat.id]||0;if(c>0){catTotals[cat.id]=(catTotals[cat.id]||0)+c;total+=c*cat.pts;}});}
       cur.setDate(cur.getDate()+1);
     }
@@ -849,7 +988,7 @@ function showToast(msg) {
       .forEach(cat=>{
         const c=catTotals[cat.id], p=c*cat.pts, share=total>0?p/total*100:0;
         const r=document.createElement('div');
-        r.innerHTML=`<div class="history-row" style="border:none;padding-bottom:0"><span>${esc(cat.name)} × ${c}</span><span>${fmt(p)} p · ${share.toFixed(0)}%</span></div><div class="share-bar"><div class="share-fill" style="width:${share}%"></div></div>`;
+        r.innerHTML=`<div class="history-row" style="border:none;padding-bottom:0"><span>${esc(cat.name)} × ${c}</span><span>${fmt(p)} p, ${share.toFixed(0)}%</span></div><div class="share-bar"><div class="share-fill" style="width:${share}%;--c:${pgHex(cat)}"></div></div>`;
         bd.appendChild(r);
       });
     if(!Object.keys(catTotals).length) bd.innerHTML='<div class="empty">Nincs adat ebben az időszakban.</div>';
@@ -857,7 +996,7 @@ function showToast(msg) {
   };
 
   function pgUpdateSummary() {
-    const h=pgGetHistory(), today=pgTodayKey(), todayTotal=pgTotal(pgCounts);
+    const h=pgGetHistory(), today=pgTodayKey(), tc=h[today]||{}, todayTotal=pgTotal(tc);
     document.getElementById('s-today').textContent=fmt(todayTotal);
     const now=new Date(), dow=now.getDay()===0?6:now.getDay()-1;
     let wt=0;
@@ -868,30 +1007,26 @@ function showToast(msg) {
     document.getElementById('s-month').textContent=fmt(mt);
     const bd=document.getElementById('todayBreakdown'); bd.innerHTML='';
     let any=false;
-    CATEGORIES.forEach(cat=>{const c=pgCounts[cat.id]||0;if(c>0){any=true;const r=document.createElement('div');r.className='history-row';r.innerHTML=`<span>${esc(cat.name)} × ${c}</span><span>${fmt(c*cat.pts)} p</span>`;bd.appendChild(r);}});
+    CATEGORIES.forEach(cat=>{const c=tc[cat.id]||0;if(c>0){any=true;const r=document.createElement('div');r.className='history-row';r.innerHTML=`<span>${esc(cat.name)} × ${c}</span><span>${fmt(c*cat.pts)} p</span>`;bd.appendChild(r);}});
     if(!any) bd.innerHTML='<div class="empty">Még nincs mai adat.</div>';
   }
 
   function pgRenderChart(h) {
-    let target=130;
-    try { const s=JSON.parse(localStorage.getItem('etup_kalkulator')); if(s&&s.r100) target=s.r100; } catch(e){}
+    const target = pgTargets().r100;
     const days=[];
     for(let i=13;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); const k=localKey(d); days.push({k,d,v:h[k]?pgTotal(h[k]):0}); }
     const max=Math.max(target*1.2,...days.map(x=>x.v));
-    const cols=days.map(x=>{
-      const col=x.v>=target*1.2?'#ea580c':x.v>=target?'#0d9488':x.v>=target*0.8?'#65a30d':'#818cf8';
-      return `<div class="chart-col" title="${pgFmtDate(x.k)}: ${fmt(x.v)} pont"><div class="chart-bar" style="height:${x.v/max*100}%;background:${x.v?col:'var(--bar-bg)'}"></div></div>`;
-    }).join('');
+    const cols=days.map(x=>`<div class="chart-col" title="${pgFmtDate(x.k)}: ${fmt(x.v)} pont"><div class="chart-bar" style="height:${x.v/max*100}%;background:${x.v?lvColor(x.v/target*100):'var(--bar-bg)'}"></div></div>`).join('');
     const lbls=days.map(x=>`<div class="chart-lbl" style="flex:1;text-align:center">${x.d.getDate()}</div>`).join('');
     document.getElementById('historyChart').innerHTML=
-      `<div class="chart">${cols}<div class="chart-target" style="bottom:${target/max*100}%"><span>100% · ${fmt(target)}</span></div></div>`+
+      `<div class="chart">${cols}<div class="chart-target" style="bottom:${target/max*100}%"><span>100%: ${fmt(target)}</span></div></div>`+
       `<div style="display:flex;gap:4px">${lbls}</div>`;
   }
 
   function pgUpdateHistory() {
     const h=pgGetHistory(), el=document.getElementById('historyList'); el.innerHTML='';
     pgRenderChart(h);
-    const keys=Object.keys(h).sort().reverse();
+    const keys=Object.keys(h).sort().reverse(), target=pgTargets().r100;
     if(!keys.length){el.innerHTML='<div class="empty">Még nincs mentett nap.</div>';return;}
     keys.forEach(key=>{
       const dc=h[key], total=pgTotal(dc);
@@ -899,8 +1034,8 @@ function showToast(msg) {
       const body=document.createElement('div'); body.className='history-day-body';
       CATEGORIES.forEach(cat=>{const c=dc[cat.id]||0;if(c>0){const r=document.createElement('div');r.className='history-row';r.innerHTML=`<span>${esc(cat.name)} × ${c}</span><span>${fmt(c*cat.pts)} p</span>`;body.appendChild(r);}});
       const hdr=document.createElement('div'); hdr.className='history-day-header';
-      hdr.innerHTML=`<span class="hd-date">${pgFmtDate(key)}</span><span class="hd-total">${fmt(total)} pont</span>`;
-      hdr.onclick=()=>body.classList.toggle('open');
+      hdr.innerHTML=`<span class="hd-date">${pgFmtDate(key)}</span><span class="hd-total">${fmt(total)} pont<i style="--c:${lvColor(total/target*100)}"></i></span>`;
+      opener(hdr, body);
       div.appendChild(hdr); div.appendChild(body); el.appendChild(div);
     });
   }
@@ -913,6 +1048,7 @@ function showToast(msg) {
   };
 
   window.pgShowTab = function(id, tabEl) {
+    document.body.classList.toggle('tab-other', id !== 'rogzit');
     document.querySelectorAll('.pg-page').forEach(p=>p.classList.remove('active'));
     document.querySelectorAll('.pg-tab').forEach(t=>t.classList.remove('active'));
     document.getElementById('pg-'+id).classList.add('active');
@@ -925,7 +1061,22 @@ function showToast(msg) {
     if(id==='elozmenyek') pgUpdateHistory();
   };
 
-  document.getElementById('pg-today-date').textContent = new Date().toLocaleDateString('hu-HU',{year:'numeric',month:'long',day:'numeric'});
+  // ha az app napváltás után kerül elő a háttérből, álljon át a mai napra
+  let pgShownToday = pgTodayKey();
+  function pgShowTodayDate() { document.getElementById('pg-today-date').textContent = new Date().toLocaleDateString('hu-HU',{year:'numeric',month:'long',day:'numeric'}); }
+  function pgCheckNewDay() {
+    const today = pgTodayKey(), prev = pgShownToday;
+    if (today === prev) return;
+    pgShownToday = today; pgShowTodayDate();
+    const sd = document.getElementById('saveDate'), rt = document.getElementById('rangeTo');
+    if (!sd.value || sd.value === prev) { sd.value = today; pgOnDateChange(); showToast('Új nap: ' + pgFmtDate(today)); }
+    if (rt.value === prev) rt.value = today;
+    pgUpdateSummary(); pgUpdateHistory();
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pgCheckNewDay(); });
+  window.addEventListener('pageshow', pgCheckNewDay);
+  window.addEventListener('focus', pgCheckNewDay);
+  pgShowTodayDate();
   pgBuildList();
   pgLoadToday();
 }
@@ -964,27 +1115,39 @@ function showToast(msg) {
     const di=document.getElementById('pk-date-'+i), pi=document.getElementById('pk-day-'+i);
     if(!di||!pi) return;
     pkAutoElapsed();
-    if(!di.value) { pkRecalc(); return; }
+    if(!di.value) { pkDropPg(pi); pkRecalc(); return; }
     try {
       const h=JSON.parse(localStorage.getItem('pontHistory')||'{}');
       if(h[di.value] !== undefined) {
         const t=pkDayTotal(h[di.value]);
-        pi.value=t>0?t:'';
-      }
+        pi.value=t>0?t:''; pi.dataset.pg='1';
+      } else pkDropPg(pi);
     } catch(e){}
     pkRecalc();
   }
 
   function pkSyncAll() {
+    // a Pontgyűjtőből számolt érték átvétele nem felhasználói módosítás
+    const ready = syncReady; syncReady = false;
     try {
       const h = JSON.parse(localStorage.getItem('pontHistory')||'{}');
       for(let i=1;i<=pkBuiltDays;i++){
         const di=document.getElementById('pk-date-'+i), pi=document.getElementById('pk-day-'+i);
         if(!di||!pi||!di.value) continue;
-        if(h[di.value]!==undefined){ const t=pkDayTotal(h[di.value]); pi.value=t>0?t:''; }
+        if(h[di.value]!==undefined){ const t=pkDayTotal(h[di.value]); pi.value=t>0?t:''; pi.dataset.pg='1'; }
       }
       pkRecalc();
     } catch(e){}
+    syncReady = ready;
+  }
+  // dataset.pg jelzi, hogy az érték a Pontgyűjtőből jött; a kézzel beírtat sosem töröljük
+  function pkDropPg(pi) { if(pi.dataset.pg){ pi.value=''; delete pi.dataset.pg; } }
+  function pkClearDate(key) {
+    for(let i=1;i<=pkBuiltDays;i++){
+      const di=document.getElementById('pk-date-'+i), pi=document.getElementById('pk-day-'+i);
+      if(di&&pi&&di.value===key) pkDropPg(pi);
+    }
+    pkRecalc();
   }
 
   function pkSave() {
@@ -1034,7 +1197,7 @@ function showToast(msg) {
     }
     for(let i=1;i<=days;i++){
       const pi=document.getElementById('pk-day-'+i), di=document.getElementById('pk-date-'+i);
-      if(pi) pi.value=''; if(di) di.value='';
+      if(pi){ pi.value=''; delete pi.dataset.pg; } if(di) di.value='';
     }
     document.getElementById('elapsed-days').value=1;
     pkSave(); pkRecalc();
@@ -1048,12 +1211,12 @@ function showToast(msg) {
       const f=e.dates.filter(Boolean).sort(), range=f.length?pgFmt(f[0])+' – '+pgFmt(f[f.length-1]):'lezárva '+pgFmt(e.closed);
       const div=document.createElement('div'); div.className='history-day';
       const body=document.createElement('div'); body.className='history-day-body';
-      body.innerHTML=e.points.map((p,i)=>p>0||e.dates[i]?`<div class="history-row"><span>${i+1}. nap${e.dates[i]?' · '+pgFmt(e.dates[i]):''}</span><span>${fmt(p)} pt</span></div>`:'').join('')+
+      body.innerHTML=e.points.map((p,i)=>p>0||e.dates[i]?`<div class="history-row"><span>${i+1}. nap${e.dates[i]?', '+pgFmt(e.dates[i]):''}</span><span>${fmt(p)} pont</span></div>`:'').join('')+
         `<div class="history-row"><span>Eltelt / összes nap</span><span>${e.elapsed} / ${e.days}</span></div>`+
-        `<button class="clear-btn" style="margin-top:10px;padding:7px" onclick="pkDeleteArchive(${idx})">🗑 Törlés</button>`;
+        `<button class="clear-btn" style="margin-top:10px" onclick="pkDeleteArchive(${idx})">Etup törlése</button>`;
       const hdr=document.createElement('div'); hdr.className='history-day-header';
-      hdr.innerHTML=`<span class="hd-date">${range}</span><span class="hd-total" style="color:${pkPctColor(e.pct)}">${fmt(e.total)} pt · ${e.pct.toFixed(1)}%</span>`;
-      hdr.onclick=()=>body.classList.toggle('open');
+      hdr.innerHTML=`<span class="hd-date">${range}</span><span class="hd-total">${fmt(e.total)} pont, ${e.pct.toFixed(1)}%<i style="--c:${pkPctColor(e.pct)}"></i></span>`;
+      opener(hdr, body);
       div.appendChild(hdr); div.appendChild(body); el.appendChild(div);
     });
   }
@@ -1073,7 +1236,7 @@ function showToast(msg) {
     localStorage.setItem('etup_archive',JSON.stringify(a));
     pkRenderArchive();
     document.getElementById('arcFrom').value=''; document.getElementById('arcTo').value='';
-    showToast(n+' nap hozzáadva ✓');
+    showToast(n+' nap hozzáadva');
   };
 
   window.pkDeleteArchive = function(idx) {
@@ -1098,7 +1261,7 @@ function showToast(msg) {
   window.pkToggleSettings = function() {
     pkSettingsOpen=!pkSettingsOpen;
     document.getElementById('pk-settings').style.display=pkSettingsOpen?'block':'none';
-    document.getElementById('pk-chevron').textContent=pkSettingsOpen?'▾':'▸';
+    document.getElementById('pk-chevron').classList.toggle('open',pkSettingsOpen);
   };
 
   function pkGetDays()    { return Math.max(1,parseInt(document.getElementById('etup-days').value)||7); }
@@ -1116,7 +1279,7 @@ function showToast(msg) {
         const row=document.createElement('div'); row.className='day-row'; row.id='pk-row-'+i;
         row.innerHTML=`<span class="day-label">${i}. nap</span>
           <input type="date" class="day-date" id="pk-date-${i}" oninput="pkSyncDay(${i});pkSave();">
-          <input type="number" class="day-num" id="pk-day-${i}" min="0" step="0.5" placeholder="0" oninput="pkRecalc()" onclick="this.select()">
+          <input type="number" class="day-num" id="pk-day-${i}" min="0" step="0.5" placeholder="0" oninput="delete this.dataset.pg;pkRecalc()" onclick="this.select()">
           <div class="bar-bg" id="pk-bar-bg-${i}"><div class="bar-fill" id="pk-bar-${i}" style="width:0%"></div></div>`;
         list.appendChild(row);
       }
@@ -1124,81 +1287,43 @@ function showToast(msg) {
     pkBuiltDays=days; pkRecalc(); pkSave();
   };
 
-  function pkPctColor(pct) {
-    if(pct>=120) return '#ea580c';
-    if(pct>=100) return '#0d9488';
-    if(pct>=80)  return '#65a30d';
-    return '#818cf8';
-  }
+  function pkPctColor(pct) { return lvColor(pct); }
 
   window.pkRecalc = function() {
     const days=pkGetDays(), elapsed=pkGetElapsed(), {r80,r100,r120}=pkGetRates();
     const r50=r100*0.5;
     const t50f=days*r50,t80f=days*r80,t100f=days*r100,t120f=days*r120;
     const t50e=elapsed*r50,t80e=elapsed*r80,t100e=elapsed*r100,t120e=elapsed*r120;
-    document.getElementById('pk-target-info').textContent='Teljes etup → 50%: '+fmt(t50f)+' pt  |  80%: '+fmt(t80f)+' pt  |  100%: '+fmt(t100f)+' pt  |  120%: '+fmt(t120f)+' pt';
+    document.getElementById('pk-target-info').textContent=`A teljes etupra 50%: ${fmt(t50f)}, 80%: ${fmt(t80f)}, 100%: ${fmt(t100f)}, 120%: ${fmt(t120f)} pont`;
     const points=pkGetPoints(days), total=points.reduce((a,b)=>a+b,0);
     const pct=t100e>0?(total/t100e*100):0;
-    const m100=Math.max(0,t100e-total), m80=Math.max(0,t80e-total), m50=Math.max(0,t50e-total);
-    const col=pkPctColor(pct);
-    document.getElementById('pk-summary-cards').innerHTML=`
-      <div class="metrics-wrap">
-        <div class="metrics-hero">
-          <div class="metrics-hero-val">${fmt(total)}</div>
-          <div class="metrics-hero-sub">összes pont</div>
-        </div>
-        <div class="metrics-grid">
-          <div class="metric-card"><div class="metric-label">Teljesítmény</div><div class="metric-value" style="color:${col}">${pct.toFixed(1)}%</div><div class="metric-sub">${elapsed} nap</div></div>
-          <div class="metric-card"><div class="metric-label">Hiány 50%</div><div class="metric-value">${m50>0?fmt(m50):'✓'}</div><div class="metric-sub">${m50>0?'pont':'ok'}</div></div>
-          <div class="metric-card"><div class="metric-label">Hiány 80%</div><div class="metric-value">${m80>0?fmt(m80):'✓'}</div><div class="metric-sub">${m80>0?'pont':'ok'}</div></div>
-          <div class="metric-card"><div class="metric-label">Hiány 100%</div><div class="metric-value">${m100>0?fmt(m100):'✓'}</div><div class="metric-sub">${m100>0?'pont':'ok'}</div></div>
-        </div>
-      </div>`;
+    const tile=(name,pc,t)=>{
+      const need=t-total, ok=need<=0;
+      return `<div class="${ok?'ok':''}" style="--c:${lvColor(pc)}"><b>${ok?'megvan':fmt(need)}</b><span>${ok?`${name} elérve`:`pont kell ${pc===50?'az':'a'} ${name}-hoz`}</span></div>`;
+    };
+    document.getElementById('pk-summary-cards').innerHTML=
+      `<div class="tot" style="--lv:${pkPctColor(pct)}"><div class="big">${fmt(total)}</div><p>pont, ${pct.toFixed(1)}% ${elapsed} nap alatt</p></div>`+
+      `<div class="met">${tile('50%',50,t50e)}${tile('80%',80,t80e)}${tile('100%',100,t100e)}${tile('120%',120,t120e)}</div>`;
     for(let i=1;i<=days;i++){
       const p=points[i-1], bw=Math.min(100,p>0?(p/r120)*100:0);
-      const bc=p>=r120?'#ea580c':p>=r100?'#0d9488':p>=r80?'#65a30d':'#818cf8';
+      const bc=lvColor(p>=r120?120:p>=r100?100:p>=r80?80:p>=r50?50:0);
       const be=document.getElementById('pk-bar-'+i);
       if(be){be.style.width=bw+'%';be.style.background=bc;}
     }
     // a már beírt napokhoz viszonyítva mennyi hiányzik az egyes szintekhez
     let filled=0;
     for(let i=1;i<=days;i++){ const d=document.getElementById('pk-date-'+i); if(points[i-1]>0||(d&&d.value)) filled=i; }
-    const fc=[['50%',r50,'#a855f7'],['80%',r80,'#65a30d'],['100%',r100,'#0d9488'],['120%',r120,'#ea580c']].map(([l,r,c])=>{
+    const fc=[['50%',r50],['80%',r80],['100%',r100],['120%',r120]].map(([l,r])=>{
       const target=filled*r, need=target-total;
-      const txt=need<=0?`✓ megvan <span style="color:var(--text-muted);font-size:0.78rem">· +${fmt(-need)}</span>`:`még <b>${fmt(need)}</b> pont`;
-      return `<div class="forecast-row"><span style="color:${c};font-weight:600">${l} <span style="color:var(--text-muted);font-weight:400;font-size:0.78rem">(${fmt(target)} pt)</span></span><span>${txt}</span></div>`;
+      return `<li><b>${l}</b><span>${fmt(target)} pont</span><b>${need<=0?`megvan, +${fmt(-need)}`:`még ${fmt(need)}`}</b></li>`;
     }).join('');
     document.getElementById('pk-forecast').innerHTML=filled
-      ? `<div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">${filled} beírt nap alapján · ${fmt(total)} pont</div>`+fc
-      : '<div class="empty" style="padding:12px">Még nincs beírt nap.</div>';
+      ? `<p class="hint">${filled} beírt nap alapján, eddig ${fmt(total)} pont</p><ul class="fc">${fc}</ul>`
+      : '<div class="empty">Még nincs beírt nap.</div>';
 
-    const pos50=(50/130)*100, pos80=(80/130)*100, pos100=(100/130)*100, pos120=(120/130)*100, fillW=Math.min(pct/130*100,100);
-    document.getElementById('pk-gauge').innerHTML=`
-      <div style="text-align:center;margin-bottom:20px;">
-        <div class="gauge-pct" style="color:${col}">${pct.toFixed(1)}%</div>
-        <div class="gauge-sub">${fmt(total)} pont · ${elapsed}. nap</div>
-      </div>
-      <div style="position:relative;margin:0 8px 36px;">
-        <div style="height:16px;background:var(--bar-bg);border-radius:8px;overflow:hidden;">
-          <div style="height:100%;width:${fillW}%;background:${col};border-radius:8px;transition:width 0.4s;"></div>
-        </div>
-        <div style="position:absolute;left:${pos50}%;top:0;transform:translateX(-50%);">
-          <div style="width:2px;height:16px;background:var(--bg);margin:0 auto;"></div>
-          <div style="font-size:10px;font-weight:600;color:#a855f7;text-align:center;margin-top:6px;white-space:nowrap;">50%<br><span style="font-weight:400;color:var(--text-muted)">${fmt(t50e)} pt</span></div>
-        </div>
-        <div style="position:absolute;left:${pos80}%;top:0;transform:translateX(-50%);">
-          <div style="width:2px;height:16px;background:var(--bg);margin:0 auto;"></div>
-          <div style="font-size:10px;font-weight:600;color:#65a30d;text-align:center;margin-top:6px;white-space:nowrap;">80%<br><span style="font-weight:400;color:var(--text-muted)">${fmt(t80e)} pt</span></div>
-        </div>
-        <div style="position:absolute;left:${pos100}%;top:0;transform:translateX(-50%);">
-          <div style="width:2px;height:16px;background:var(--bg);margin:0 auto;"></div>
-          <div style="font-size:10px;font-weight:600;color:#0d9488;text-align:center;margin-top:6px;white-space:nowrap;">100%<br><span style="font-weight:400;color:var(--text-muted)">${fmt(t100e)} pt</span></div>
-        </div>
-        <div style="position:absolute;left:${pos120}%;top:0;transform:translateX(-50%);">
-          <div style="width:2px;height:16px;background:var(--bg);margin:0 auto;"></div>
-          <div style="font-size:10px;font-weight:600;color:#ea580c;text-align:center;margin-top:6px;white-space:nowrap;">120%<br><span style="font-weight:400;color:var(--text-muted)">${fmt(t120e)} pt</span></div>
-        </div>
-      </div>`;
+    const g=document.getElementById('pk-gauge');
+    g.style.setProperty('--lv',pkPctColor(pct));
+    g.innerHTML=cubes(pct,[t50e,t80e,t100e,t120e]);
     pkSave();
   };
 
