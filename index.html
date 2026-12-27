@@ -814,14 +814,14 @@ function showToast(msg) {
         <div class="drag-handle">${ic('M5 9h14M5 15h14')}</div>
         <div class="cat-info">
           <span class="cat-name cat-name-static">${esc(cat.name)}</span>
-          <input class="cat-name-input" type="text" aria-label="Típus neve" value="${esc(cat.name)}" data-id="${cat.id}">
+          <input class="cat-name-input" type="text" aria-label="Típus neve" value="${esc(cat.name)}" data-id="${esc(cat.id)}">
           <div class="cat-pts">${fmt(cat.pts)} p</div>
-          <div class="pts-edit-wrap"><input class="pts-input" type="number" aria-label="Pont darabonként" min="0" step="0.5" value="${cat.pts}" data-id="${cat.id}"><span>pont</span></div>
+          <div class="pts-edit-wrap"><input class="pts-input" type="number" aria-label="Pont darabonként" min="0" step="0.5" value="${esc(cat.pts)}" data-id="${esc(cat.id)}"><span>pont</span></div>
           <div class="color-palette">${swatches}</div>
         </div>
         <div class="cat-controls">
-          <button type="button" class="del-cat-btn" aria-label="${esc(cat.name)} törlése" onclick="pgDeleteCategory('${cat.id}')">${ic('M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12')}</button>
-          <input type="number" class="cat-count" id="count-${cat.id}" value="0" readonly tabindex="-1" aria-hidden="true">
+          <button type="button" class="del-cat-btn" aria-label="${esc(cat.name)} törlése" onclick="pgDeleteCategory(this.closest('.category-item').dataset.id)">${ic('M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12')}</button>
+          <input type="number" class="cat-count" id="count-${esc(cat.id)}" value="0" readonly tabindex="-1" aria-hidden="true">
         </div>`;
       if (!pgEditMode) {
         div.tabIndex = 0; div.setAttribute('role', 'button');
@@ -1034,7 +1034,7 @@ function showToast(msg) {
       const body=document.createElement('div'); body.className='history-day-body';
       CATEGORIES.forEach(cat=>{const c=dc[cat.id]||0;if(c>0){const r=document.createElement('div');r.className='history-row';r.innerHTML=`<span>${esc(cat.name)} × ${c}</span><span>${fmt(c*cat.pts)} p</span>`;body.appendChild(r);}});
       const hdr=document.createElement('div'); hdr.className='history-day-header';
-      hdr.innerHTML=`<span class="hd-date">${pgFmtDate(key)}</span><span class="hd-total">${fmt(total)} pont<i style="--c:${lvColor(total/target*100)}"></i></span>`;
+      hdr.innerHTML=`<span class="hd-date">${esc(pgFmtDate(key))}</span><span class="hd-total">${fmt(total)} pont<i style="--c:${lvColor(total/target*100)}"></i></span>`;
       opener(hdr, body);
       div.appendChild(hdr); div.appendChild(body); el.appendChild(div);
     });
@@ -1211,11 +1211,11 @@ function showToast(msg) {
       const f=e.dates.filter(Boolean).sort(), range=f.length?pgFmt(f[0])+' – '+pgFmt(f[f.length-1]):'lezárva '+pgFmt(e.closed);
       const div=document.createElement('div'); div.className='history-day';
       const body=document.createElement('div'); body.className='history-day-body';
-      body.innerHTML=e.points.map((p,i)=>p>0||e.dates[i]?`<div class="history-row"><span>${i+1}. nap${e.dates[i]?', '+pgFmt(e.dates[i]):''}</span><span>${fmt(p)} pont</span></div>`:'').join('')+
-        `<div class="history-row"><span>Eltelt / összes nap</span><span>${e.elapsed} / ${e.days}</span></div>`+
+      body.innerHTML=e.points.map((p,i)=>p>0||e.dates[i]?`<div class="history-row"><span>${i+1}. nap${e.dates[i]?', '+esc(pgFmt(e.dates[i])):''}</span><span>${fmt(p)} pont</span></div>`:'').join('')+
+        `<div class="history-row"><span>Eltelt / összes nap</span><span>${esc(e.elapsed)} / ${esc(e.days)}</span></div>`+
         `<button class="clear-btn" style="margin-top:10px" onclick="pkDeleteArchive(${idx})">Etup törlése</button>`;
       const hdr=document.createElement('div'); hdr.className='history-day-header';
-      hdr.innerHTML=`<span class="hd-date">${range}</span><span class="hd-total">${fmt(e.total)} pont, ${e.pct.toFixed(1)}%<i style="--c:${pkPctColor(e.pct)}"></i></span>`;
+      hdr.innerHTML=`<span class="hd-date">${esc(range)}</span><span class="hd-total">${fmt(e.total)} pont, ${e.pct.toFixed(1)}%<i style="--c:${pkPctColor(e.pct)}"></i></span>`;
       opener(hdr, body);
       div.appendChild(hdr); div.appendChild(body); el.appendChild(div);
     });
